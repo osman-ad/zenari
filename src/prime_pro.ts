@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { ManagerSnapshot } from "./types";
 
 // ---------------------------------------------------------------------------
-// MusePrime v0.9.14 Pro Suite:
+// Zenari v0.9.14 Pro Suite:
 //  1. BYOK API Studio (Direct Gemini / OpenAI / DeepSeek / OpenRouter / Groq / Custom + Continue Chat)
 //  2. First-Launch Onboarding Wizard & Help/FAQ
 //  3. Privacy & Security Trust Center
@@ -266,7 +266,7 @@ function formatAppDiagnostics(state: ManagerSnapshot): string {
   const provCount = state.providers.filter((p) => p.enabled).length;
   const vp = `${window.innerWidth}x${window.innerHeight}`;
   return [
-    `App: MusePrime v${appVer}`,
+    `App: Zenari v${appVer}`,
     `Platform: ${plat}`,
     `Accounts: ${accCount} (${provCount} platforms enabled)`,
     `Theme / Lang: ${theme} / ${lang}`,
@@ -279,7 +279,7 @@ function buildGithubIssueUrl(state: ManagerSnapshot): string {
   const isBug = bugKind === "bug";
   const titleText =
     bugTitle.trim() ||
-    (isBug ? "[Bug] Issue in MusePrime" : "[Feature] Suggestion for MusePrime");
+    (isBug ? "[Bug] Issue in Zenari" : "[Feature] Suggestion for Zenari");
   const detailsText =
     bugDetails.trim() ||
     (isBug
@@ -306,13 +306,13 @@ function renderGuideModal(): string {
   const steps = [
     {
       tab: "1. Start Here",
-      title: "Welcome to MusePrime — 100% Free & Unlimited",
+      title: "Welcome to Zenari — 100% Free & Unlimited",
       body: `
         <div class="pp-callout pp-callout-blue">
-          <strong>What MusePrime IS:</strong> A free, open-source Multi-AI workspace that keeps <b>unlimited</b> accounts (Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok, Manus, Perplexity) logged in inside isolated containers — switch in 1 tap when a free/paid limit ends.
+          <strong>What Zenari IS:</strong> A free, open-source Multi-AI workspace that keeps <b>unlimited</b> accounts (Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok, Manus, Perplexity) logged in inside isolated containers — switch in 1 tap when a free/paid limit ends.
         </div>
         <div class="pp-callout pp-callout-amber">
-          <strong>Important Clarity:</strong> MusePrime does <b>NOT</b> auto-create accounts and is <b>NOT</b> a paid subscription hack. You sign in with your own accounts — <b>no API Key required</b> for normal web AIs!
+          <strong>Important Clarity:</strong> Zenari does <b>NOT</b> auto-create accounts and is <b>NOT</b> a paid subscription hack. You sign in with your own accounts — <b>no API Key required</b> for normal web AIs!
         </div>
         <div class="pp-steps-list">
           <div class="pp-step-row"><span class="pp-step-num">1</span><div><b>Tap "+ Add Account"</b> and pick Muse, ChatGPT, Gemini, Claude, DeepSeek, or Grok.</div></div>
@@ -327,7 +327,7 @@ function renderGuideModal(): string {
       body: `
         <div class="pp-callout pp-callout-blue">
           <strong>"Not available in your country" (e.g. Muse in Bangladesh)?</strong><br/>
-          Turn on any regular VPN (ProtonVPN, Cloudflare WARP, etc.) <b>OR</b> assign a dedicated proxy inside MusePrime — no separate VPN app needed!
+          Turn on any regular VPN (ProtonVPN, Cloudflare WARP, etc.) <b>OR</b> assign a dedicated proxy inside Zenari — no separate VPN app needed!
         </div>
         <div class="pp-steps-list">
           <div class="pp-step-row"><span class="pp-step-num">1</span><div>Open <b>+ Add Account → Advanced options</b> (or edit an existing account).</div></div>
@@ -339,7 +339,7 @@ function renderGuideModal(): string {
     },
     {
       tab: "3. Power Tools",
-      title: "Pro Tools Built Right Into MusePrime",
+      title: "Pro Tools Built Right Into Zenari",
       body: `
         <div class="pp-feature-grid">
           <div class="pp-feature-item">
@@ -366,12 +366,12 @@ function renderGuideModal(): string {
 
   return `
     <div class="ph-modal-backdrop" data-pp-backdrop="1">
-      <div class="ph-modal-card pp-modal-wide" role="dialog" aria-modal="true" aria-label="MusePrime Guide & FAQ">
+      <div class="ph-modal-card pp-modal-wide" role="dialog" aria-modal="true" aria-label="Zenari Guide & FAQ">
         <div class="pp-modal-head">
           <div class="pp-modal-brand">
-            <img src="/museprime-logo-rounded.png" alt="MusePrime" class="pp-mini-logo" />
+            <img src="/museprime-logo-rounded.png" alt="Zenari" class="pp-mini-logo" />
             <div>
-              <div class="ph-modal-title">${isFirstVisit ? "Welcome to MusePrime" : "Quick Guide & FAQ"}</div>
+              <div class="ph-modal-title">${isFirstVisit ? "Welcome to Zenari" : "Quick Guide & FAQ"}</div>
               <div class="ph-modal-sub">Everything you need in 30 seconds</div>
             </div>
           </div>
@@ -421,7 +421,7 @@ function renderSecurityModal(state: ManagerSnapshot, pinEnabled: boolean): strin
             <span class="pp-shield-badge">🔒</span>
             <div>
               <div class="ph-modal-title">Privacy &amp; Security Trust Center</div>
-              <div class="ph-modal-sub">Why your Gmail &amp; AI sessions stay 100% safe in MusePrime</div>
+              <div class="ph-modal-sub">Why your Gmail &amp; AI sessions stay 100% safe in Zenari</div>
             </div>
           </div>
           <button class="pp-close-btn" data-pp-close="1" aria-label="Close" type="button">✕</button>
@@ -451,7 +451,7 @@ function renderSecurityModal(state: ManagerSnapshot, pinEnabled: boolean): strin
           </div>
 
           <div class="pp-steps-list">
-            <div class="pp-step-row"><span class="pp-step-num">1</span><div><b>No MusePrime Login Server:</b> Your Gmail, passwords, and session cookies NEVER touch any developer server. You log in directly on the official Google / Muse / OpenAI / Anthropic web page inside an OS-isolated WebView.</div></div>
+            <div class="pp-step-row"><span class="pp-step-num">1</span><div><b>No Zenari Login Server:</b> Your Gmail, passwords, and session cookies NEVER touch any developer server. You log in directly on the official Google / Muse / OpenAI / Anthropic web page inside an OS-isolated WebView.</div></div>
             <div class="pp-step-row"><span class="pp-step-num">2</span><div><b>Real Container Isolation:</b> Every account uses its own separate WebView profile folder (WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS/iOS, MULTI_PROFILE on Android) — cookies never leak across accounts.</div></div>
             <div class="pp-step-row"><span class="pp-step-num">3</span><div><b>Publicly Verifiable Builds:</b> Every release APK, MSI, DEB, AppImage, DMG &amp; IPA is built transparently by GitHub Actions from public source code.</div></div>
           </div>
@@ -482,7 +482,7 @@ function renderBugModal(state: ManagerSnapshot): string {
             <span class="pp-shield-badge">🐞</span>
             <div>
               <div class="ph-modal-title">Report a Bug / Request Feature</div>
-              <div class="ph-modal-sub">Help us make MusePrime even better — diagnostics auto-attached</div>
+              <div class="ph-modal-sub">Help us make Zenari even better — diagnostics auto-attached</div>
             </div>
           </div>
           <button class="pp-close-btn" data-pp-close="1" aria-label="Close" type="button">✕</button>
@@ -582,7 +582,7 @@ function renderByokModal(): string {
               </label>
             </div>
             <div class="pp-cfg-foot">
-              <span class="pp-cfg-note">🔒 Keys never leave your device — requests go straight from MusePrime to ${escapeHtml(preset.name)}.</span>
+              <span class="pp-cfg-note">🔒 Keys never leave your device — requests go straight from Zenari to ${escapeHtml(preset.name)}.</span>
               <button class="ph-btn ph-btn-primary pp-btn-sm" data-pp-byok-save-cfg="1" type="button">Save &amp; Ready</button>
             </div>
           </div>
@@ -790,7 +790,7 @@ export function bindPrimeProEvents(state: ManagerSnapshot, cb: PrimeProCallbacks
   });
 
   document.querySelector<HTMLElement>("[data-pp-bug-copy='1']")?.addEventListener("click", async () => {
-    const summary = `[${bugKind === "bug" ? "Bug Report" : "Feature Request"}] ${bugTitle.trim() || "MusePrime Feedback"}\n${bugDetails.trim() || "(No details provided)"}\n\n---\n${formatAppDiagnostics(state)}`;
+    const summary = `[${bugKind === "bug" ? "Bug Report" : "Feature Request"}] ${bugTitle.trim() || "Zenari Feedback"}\n${bugDetails.trim() || "(No details provided)"}\n\n---\n${formatAppDiagnostics(state)}`;
     const ok = await copyText(summary);
     cb.showToast(ok ? "Diagnostics copied! Paste it in Messenger or GitHub." : "Copy failed");
   });

@@ -21,7 +21,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     entryUrl: "https://muse.ai/",
     allowedHosts: "",
     tagline: "Multi-agent AI workspace",
-    accent: "#2563EB",
+    accent: "#25ebca",
     isBuiltin: true,
   },
   {
@@ -40,7 +40,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     entryUrl: "https://gemini.google.com/",
     allowedHosts: "accounts.google.com",
     tagline: "Google multimodal AI",
-    accent: "#2563EB",
+    accent: "#25ebca",
   },
   {
     id: "claude",
@@ -58,7 +58,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     entryUrl: "https://chat.deepseek.com/",
     allowedHosts: "",
     tagline: "Deep reasoning assistant",
-    accent: "#4D6BFE",
+    accent: "#4dfee1",
   },
   {
     id: "grok",
@@ -67,7 +67,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     entryUrl: "https://grok.com/",
     allowedHosts: "x.ai, accounts.x.ai",
     tagline: "Real-time AI from xAI",
-    accent: "#334155",
+    accent: "#33554f",
   },
   {
     id: "manus",
@@ -85,7 +85,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     entryUrl: "https://www.perplexity.ai/",
     allowedHosts: "perplexity.ai, accounts.google.com",
     tagline: "AI answer engine",
-    accent: "#0891B2",
+    accent: "#08b296",
   },
 ];
 
@@ -526,9 +526,9 @@ export function renderPrimeHomeView(
           ? `
         <header class="ph-mobile-topbar">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-app-mark" draggable="false" />
+            <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
-              <div class="ph-app-title">MusePrime</div>
+              <div class="ph-app-title">Zenari</div>
               <div class="ph-app-subtitle">All AI accounts, one workspace</div>
             </div>
           </div>
@@ -543,7 +543,7 @@ export function renderPrimeHomeView(
           : `
         <header class="ph-desktop-header">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-app-mark" draggable="false" />
+            <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
               <h1 class="ph-desktop-title">Prime Workspace</h1>
               <p class="ph-desktop-sub">Unlimited isolated AI accounts · Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok &amp; Manus</p>
@@ -1075,10 +1075,10 @@ export function renderPrivacyLockOverlay(): string {
     .join("");
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
   return `
-    <div class="ph-lock-overlay" role="dialog" aria-modal="true" aria-label="MusePrime Privacy Lock">
+    <div class="ph-lock-overlay" role="dialog" aria-modal="true" aria-label="Zenari Privacy Lock">
       <div class="ph-lock-card">
-        <img src="/museprime-logo-rounded.png" alt="MusePrime" class="ph-lock-logo" draggable="false" />
-        <h2 class="ph-lock-title">MusePrime Locked</h2>
+        <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-lock-logo" draggable="false" />
+        <h2 class="ph-lock-title">Zenari Locked</h2>
         <p class="ph-lock-sub">Enter your 4-digit PIN to unlock your AI sessions</p>
         <div class="ph-pin-dots">${dots}</div>
         ${privacyPinError ? `<div class="ph-pin-err">${escapeHtml(privacyPinError)}</div>` : `<div class="ph-pin-err-spacer"></div>`}

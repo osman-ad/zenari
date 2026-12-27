@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="672" height="672" viewBox="-80 -80 672 672">
-  <rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0" />
-  <rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF" />
-  <circle cx="234" cy="247" r="33" fill="#1556E8" />
-  <path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8" />
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E3B35"/>
+      <stop offset="1" stop-color="#06201D"/>
+    </linearGradient>
+    <linearGradient id="zg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FF5E2"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  
+  
+  <path d="M 120 156 L 392 156 L 120 358 L 392 358" fill="none" stroke="url(#zg)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="414" cy="146" r="30" fill="#F5B73D"/>
 </svg>

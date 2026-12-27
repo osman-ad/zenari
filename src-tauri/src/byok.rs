@@ -61,7 +61,7 @@ pub async fn run_byok_chat_completion(req: ByokChatRequest) -> Result<ByokChatRe
   }
 
   let client = crate::platform::new_reqwest_client_builder()
-    .user_agent("MusePrime/0.9.14")
+    .user_agent("Zenari/0.9.14")
     .connect_timeout(std::time::Duration::from_secs(20))
     .timeout(std::time::Duration::from_secs(120))
     .build()
@@ -173,7 +173,7 @@ pub async fn run_byok_chat_completion(req: ByokChatRequest) -> Result<ByokChatRe
       .post(&endpoint)
       .header("Content-Type", "application/json")
       .header("HTTP-Referer", "https://github.com/shihabx01/museprime")
-      .header("X-Title", "MusePrime");
+      .header("X-Title", "Zenari");
     if !api_key.is_empty() {
       builder = builder.bearer_auth(api_key);
     }

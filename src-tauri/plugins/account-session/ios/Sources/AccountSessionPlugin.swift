@@ -1413,17 +1413,17 @@ public class AccountSessionPlugin: Plugin {
             IosMediaSaver.saveImageFileToPhotoLibrary(fileUrl: destination) { savedToPhotos in
               if savedToPhotos {
                 invoke.resolve(SaveDownloadResult(
-                  location: AccountSessionLanguage.text("相册 & 文件/MusePrime/Downloads/\(finalName)", "Photos & Files/MusePrime/Downloads/\(finalName)")
+                  location: AccountSessionLanguage.text("相册 & 文件/Zenari/Downloads/\(finalName)", "Photos & Files/Zenari/Downloads/\(finalName)")
                 ))
               } else {
                 if let presenter = self?.resolvePresenterViewController() {
                   IosMediaSaver.presentShareSheet(fileUrl: destination, from: presenter)
                 }
-                invoke.resolve(SaveDownloadResult(location: "MusePrime/Downloads/\(finalName)"))
+                invoke.resolve(SaveDownloadResult(location: "Zenari/Downloads/\(finalName)"))
               }
             }
           } else {
-            invoke.resolve(SaveDownloadResult(location: "MusePrime/Downloads/\(finalName)"))
+            invoke.resolve(SaveDownloadResult(location: "Zenari/Downloads/\(finalName)"))
           }
         } catch {
           invoke.reject(AccountSessionLanguage.text(

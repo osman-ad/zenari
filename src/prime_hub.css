@@ -1,37 +1,37 @@
 /* ==========================================================================
-   MusePrime v1.0 — Prime Hub Design System (Light + Dark Adaptive)
+   Zenari v1.0 — Prime Hub Design System (Light + Dark Adaptive)
    Clean, uncluttered, high-contrast executive workspace UI for Mobile & Desktop
    ========================================================================== */
 
 :root {
-  --ph-bg: #f4f7fb;
+  --ph-bg: #f4fbfa;
   --ph-surface: #ffffff;
-  --ph-surface-2: #f8fafc;
-  --ph-border: rgba(15, 23, 42, 0.08);
-  --ph-border-strong: rgba(15, 23, 42, 0.14);
-  --ph-text: #0f172a;
-  --ph-text-muted: #64748b;
-  --ph-accent: #2563eb;
-  --ph-accent-soft: rgba(37, 99, 235, 0.1);
+  --ph-surface-2: #f8fcfb;
+  --ph-border: rgba(15, 42, 37, 0.08);
+  --ph-border-strong: rgba(15, 42, 37, 0.14);
+  --ph-text: #0f2a25;
+  --ph-text-muted: #648b84;
+  --ph-accent: #25ebca;
+  --ph-accent-soft: rgba(37, 235, 202, 0.1);
   --ph-emerald: #059669;
   --ph-emerald-soft: rgba(5, 150, 105, 0.12);
   --ph-amber: #d97706;
   --ph-rose: #e11d48;
-  --ph-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.045);
-  --ph-shadow-md: 0 8px 28px rgba(15, 23, 42, 0.07);
+  --ph-shadow-sm: 0 2px 10px rgba(15, 42, 37, 0.045);
+  --ph-shadow-md: 0 8px 28px rgba(15, 42, 37, 0.07);
 }
 
 html[data-theme="dark"],
 :root.dark {
-  --ph-bg: #0c1017;
-  --ph-surface: #141a24;
-  --ph-surface-2: #1a2230;
+  --ph-bg: #0c1715;
+  --ph-surface: #142421;
+  --ph-surface-2: #1a302c;
   --ph-border: rgba(255, 255, 255, 0.08);
   --ph-border-strong: rgba(255, 255, 255, 0.15);
-  --ph-text: #f1f5f9;
-  --ph-text-muted: #94a3b8;
-  --ph-accent: #3b82f6;
-  --ph-accent-soft: rgba(59, 130, 246, 0.16);
+  --ph-text: #f1f9f8;
+  --ph-text-muted: #94b8b2;
+  --ph-accent: #3bf6d7;
+  --ph-accent-soft: rgba(59, 246, 215, 0.16);
   --ph-emerald: #10b981;
   --ph-emerald-soft: rgba(16, 185, 129, 0.16);
   --ph-amber: #f59e0b;
@@ -42,15 +42,15 @@ html[data-theme="dark"],
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --ph-bg: #0c1017;
-    --ph-surface: #141a24;
-    --ph-surface-2: #1a2230;
+    --ph-bg: #0c1715;
+    --ph-surface: #142421;
+    --ph-surface-2: #1a302c;
     --ph-border: rgba(255, 255, 255, 0.08);
     --ph-border-strong: rgba(255, 255, 255, 0.15);
-    --ph-text: #f1f5f9;
-    --ph-text-muted: #94a3b8;
-    --ph-accent: #3b82f6;
-    --ph-accent-soft: rgba(59, 130, 246, 0.16);
+    --ph-text: #f1f9f8;
+    --ph-text-muted: #94b8b2;
+    --ph-accent: #3bf6d7;
+    --ph-accent-soft: rgba(59, 246, 215, 0.16);
     --ph-emerald: #10b981;
     --ph-emerald-soft: rgba(16, 185, 129, 0.16);
     --ph-amber: #f59e0b;
@@ -367,11 +367,11 @@ html[data-theme="dark"],
   justify-content: center;
 }
 
-.ph-ic-blue { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+.ph-ic-blue { background: rgba(37, 235, 202, 0.12); color: #25ebca; }
 .ph-ic-emerald { background: rgba(5, 150, 105, 0.12); color: #059669; }
-.ph-ic-cyan { background: rgba(8, 145, 178, 0.12); color: #0891b2; }
+.ph-ic-cyan { background: rgba(8, 178, 150, 0.12); color: #08b296; }
 .ph-ic-amber { background: rgba(217, 119, 6, 0.12); color: #d97706; }
-.ph-ic-slate { background: rgba(100, 116, 139, 0.14); color: var(--ph-text); }
+.ph-ic-slate { background: rgba(100, 139, 132, 0.14); color: var(--ph-text); }
 .ph-ic-rose { background: rgba(225, 29, 72, 0.12); color: #e11d48; }
 
 .ph-action-label {
@@ -529,16 +529,16 @@ html[data-theme="dark"],
   object-fit: cover;
 }
 
-.ph-brand-muse { background: #e8f1ff; color: #2563eb; }
+.ph-brand-muse { background: #e8fffb; color: #25ebca; }
 .ph-brand-chatgpt { background: #10a37f; color: #ffffff; }
 .ph-brand-claude { background: #d97757; color: #ffffff; }
-.ph-brand-gemini { background: #2563eb; color: #ffffff; }
-.ph-brand-deepseek { background: #4d6bfe; color: #ffffff; }
-.ph-brand-grok { background: #111827; color: #ffffff; }
+.ph-brand-gemini { background: #25ebca; color: #ffffff; }
+.ph-brand-deepseek { background: #4dfee1; color: #ffffff; }
+.ph-brand-grok { background: #112723; color: #ffffff; }
 .ph-brand-manus { background: #0f766e; color: #ffffff; }
-.ph-brand-perplexity { background: #0891b2; color: #ffffff; }
-.ph-brand-kimi { background: #1d4ed8; color: #ffffff; }
-.ph-brand-custom { background: #334155; color: #ffffff; }
+.ph-brand-perplexity { background: #08b296; color: #ffffff; }
+.ph-brand-kimi { background: #1dd8b9; color: #ffffff; }
+.ph-brand-custom { background: #33554f; color: #ffffff; }
 
 /* Category Filter Bar */
 .ph-cat-bar {
@@ -628,7 +628,7 @@ html[data-theme="dark"],
   height: 11px;
   border-radius: 999px;
   border: 2px solid var(--ph-surface);
-  background: #94a3b8;
+  background: #94b8b2;
 }
 
 .ph-status-dot.online {
@@ -693,9 +693,9 @@ html[data-theme="dark"],
   color: var(--ph-text-muted);
 }
 
-.ph-tag-work { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+.ph-tag-work { background: rgba(37, 235, 202, 0.12); color: #25ebca; }
 .ph-tag-personal { background: rgba(5, 150, 105, 0.12); color: #059669; }
-.ph-tag-research { background: rgba(8, 145, 178, 0.12); color: #0891b2; }
+.ph-tag-research { background: rgba(8, 178, 150, 0.12); color: #08b296; }
 .ph-tag-creator { background: rgba(217, 119, 6, 0.12); color: #d97706; }
 
 .ph-mode-text {
@@ -1180,7 +1180,7 @@ html[data-theme="dark"],
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(10, 14, 22, 0.86);
+  background: rgba(10, 22, 20, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -1326,8 +1326,8 @@ html[data-theme="dark"],
 .ph-adv-details {
   margin-top: 14px;
   border-radius: 14px;
-  border: 1px solid var(--ph-border, rgba(148, 163, 184, 0.24));
-  background: var(--ph-surface-2, rgba(148, 163, 184, 0.06));
+  border: 1px solid var(--ph-border, rgba(148, 184, 178, 0.24));
+  background: var(--ph-surface-2, rgba(148, 184, 178, 0.06));
   overflow: hidden;
 }
 
@@ -1375,22 +1375,22 @@ html[data-theme="dark"],
 
 .ph-adv-body {
   padding: 4px 14px 14px;
-  border-top: 1px solid var(--ph-border, rgba(148, 163, 184, 0.18));
+  border-top: 1px solid var(--ph-border, rgba(148, 184, 178, 0.18));
 }
 
 
 /* ==========================================================================
-   MusePrime v0.9.14 Pro Suite — BYOK API Studio, Guide/FAQ, Security, Bug Report
+   Zenari v0.9.14 Pro Suite — BYOK API Studio, Guide/FAQ, Security, Bug Report
    ========================================================================== */
 
 .ph-ic-violet {
-  background: rgba(124, 58, 237, 0.14);
-  color: #7c3aed;
+  background: rgba(58, 237, 207, 0.14);
+  color: #3aedcf;
 }
 html[data-theme="dark"] .ph-ic-violet,
 :root.dark .ph-ic-violet {
-  background: rgba(167, 139, 250, 0.18);
-  color: #a78bfa;
+  background: rgba(139, 250, 231, 0.18);
+  color: #8bfae7;
 }
 .ph-ic-teal {
   background: rgba(13, 148, 136, 0.14);
@@ -1432,7 +1432,7 @@ html[data-theme="dark"] .ph-ic-teal,
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--ph-accent-soft);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  border: 1px solid rgba(59, 246, 215, 0.25);
   font-size: 12px;
   line-height: 1.48;
   color: var(--ph-text);
@@ -1613,7 +1613,7 @@ html[data-theme="dark"] .ph-ic-teal,
 }
 .pp-callout-blue {
   background: var(--ph-accent-soft);
-  border-color: rgba(59, 130, 246, 0.25);
+  border-color: rgba(59, 246, 215, 0.25);
 }
 .pp-callout-amber {
   background: rgba(245, 158, 11, 0.12);
@@ -2039,7 +2039,7 @@ html[data-theme="dark"] .ph-ic-teal,
 .pp-msg-user {
   align-self: flex-end;
   background: var(--ph-accent-soft);
-  border-color: rgba(59, 130, 246, 0.28);
+  border-color: rgba(59, 246, 215, 0.28);
 }
 .pp-msg-assistant {
   align-self: flex-start;

@@ -774,7 +774,7 @@ async fn upload_attachment(
   att: &DirectUploadAttachment,
 ) -> Result<(String, String), String> {
   let bytes = read_attachment_bytes(att)?;
-  let boundary = format!("----DiehaoGeminiUpload{}", Uuid::new_v4().simple());
+  let boundary = format!("----ZenariGeminiUpload{}", Uuid::new_v4().simple());
   let safe_name = att
     .name
     .replace('"', "_")
