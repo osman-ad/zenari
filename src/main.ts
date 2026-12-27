@@ -2127,6 +2127,10 @@ const CUSTOM_SITE_PRESETS: Array<{ name: string; shortName: string; entryUrl: st
   { name: "Perplexity", shortName: "Pplx", entryUrl: "https://www.perplexity.ai/", allowedHosts: "perplexity.ai, accounts.google.com" },
   { name: "Kimi", shortName: "Kimi", entryUrl: "https://kimi.moonshot.cn/", allowedHosts: "kimi.com" },
   { name: "Grok", shortName: "Grok", entryUrl: "https://grok.com/", allowedHosts: "x.ai, accounts.x.ai" },
+  { name: "Copilot", shortName: "Cpt", entryUrl: "https://copilot.microsoft.com/", allowedHosts: "login.live.com, login.microsoftonline.com" },
+  { name: "Mistral", shortName: "Mist", entryUrl: "https://chat.mistral.ai/", allowedHosts: "auth.mistral.ai" },
+  { name: "Qwen", shortName: "Qwen", entryUrl: "https://chat.qwen.ai/", allowedHosts: "" },
+  { name: "Poe", shortName: "Poe", entryUrl: "https://poe.com/", allowedHosts: "accounts.poe.com" },
 ];
 
 function customProviderBadgeColor(providerId: string): string {
