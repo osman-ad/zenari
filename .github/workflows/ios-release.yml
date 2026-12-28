@@ -215,7 +215,7 @@ jobs:
           echo "Executable:   $EXEC_NAME"
           echo "Version:      $SHORT_VER"
 
-          if [ "$BUNDLE_ID" != "com.museprime.app" ]; then
+          if [ "$BUNDLE_ID" != "com.zenari.app" ]; then
             echo "::error::Unexpected CFBundleIdentifier: $BUNDLE_ID"
             exit 1
           fi
