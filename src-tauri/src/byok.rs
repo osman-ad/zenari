@@ -172,7 +172,7 @@ pub async fn run_byok_chat_completion(req: ByokChatRequest) -> Result<ByokChatRe
     let mut builder = client
       .post(&endpoint)
       .header("Content-Type", "application/json")
-      .header("HTTP-Referer", "https://github.com/shihabx01/museprime")
+      .header("HTTP-Referer", "https://github.com/osman-ad/zenari")
       .header("X-Title", "Zenari");
     if !api_key.is_empty() {
       builder = builder.bearer_auth(api_key);

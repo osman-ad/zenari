@@ -1,7 +1,7 @@
 /* Zenari site scripts: theme, reveal-on-scroll, release links.
    NOTE: set RELEASES_BASE to the fork's GitHub repo after the first push,
    every Download tile and GitHub link picks it up automatically. */
-const RELEASES_BASE = "https://github.com/YOUR-USERNAME/zenari";
+const RELEASES_BASE = "https://github.com/osman-ad/zenari";
 
 (function () {
   document.documentElement.classList.add("js");

@@ -287,7 +287,7 @@ function buildGithubIssueUrl(state: ManagerSnapshot): string {
       : "Describe the feature you would like to see:\n");
   const body = `${detailsText}\n\n---\n### Diagnostics (Auto-collected · No Private Data)\n\`\`\`\n${formatAppDiagnostics(state)}\n\`\`\`\n`;
   const labels = isBug ? "bug" : "enhancement";
-  return `https://github.com/shihabx01/museprime/issues/new?labels=${encodeURIComponent(labels)}&title=${encodeURIComponent(titleText)}&body=${encodeURIComponent(body)}`;
+  return `https://github.com/osman-ad/zenari/issues/new?labels=${encodeURIComponent(labels)}&title=${encodeURIComponent(titleText)}&body=${encodeURIComponent(body)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -457,9 +457,9 @@ function renderSecurityModal(state: ManagerSnapshot, pinEnabled: boolean): strin
           </div>
 
           <div class="pp-links-row">
-            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/shihabx01/museprime" type="button">Inspect Source Code ↗</button>
-            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/shihabx01/museprime/actions" type="button">GitHub Build Logs ↗</button>
-            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/shihabx01/museprime/blob/main/SECURITY.md" type="button">Security Policy ↗</button>
+            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/osman-ad/zenari" type="button">Inspect Source Code ↗</button>
+            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/osman-ad/zenari/actions" type="button">GitHub Build Logs ↗</button>
+            <button class="ph-btn ph-btn-ghost" data-pp-ext="https://github.com/osman-ad/zenari/blob/main/SECURITY.md" type="button">Security Policy ↗</button>
           </div>
         </div>
 
