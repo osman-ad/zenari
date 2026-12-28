@@ -2,8 +2,6 @@ name: Build & Attach iOS IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
     inputs:
       tag:
         description: "Release tag to build & attach IPA for (leave empty for latest release)"
