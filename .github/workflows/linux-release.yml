@@ -2,6 +2,8 @@ name: Build & Attach Linux (AppImage + deb)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
     inputs:
       tag:
         description: "Release tag to build & attach Linux packages for (leave empty for latest release)"
@@ -18,7 +20,7 @@ permissions:
 jobs:
   linux:
     name: Linux x86_64 (AppImage + deb)
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
