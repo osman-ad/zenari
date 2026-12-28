@@ -369,7 +369,7 @@ function renderGuideModal(): string {
       <div class="ph-modal-card pp-modal-wide" role="dialog" aria-modal="true" aria-label="Zenari Guide & FAQ">
         <div class="pp-modal-head">
           <div class="pp-modal-brand">
-            <img src="/museprime-logo-rounded.png" alt="Zenari" class="pp-mini-logo" />
+            <img src="/zenari-logo-rounded.png" alt="Zenari" class="pp-mini-logo" />
             <div>
               <div class="ph-modal-title">${isFirstVisit ? "Welcome to Zenari" : "Quick Guide & FAQ"}</div>
               <div class="ph-modal-sub">Everything you need in 30 seconds</div>

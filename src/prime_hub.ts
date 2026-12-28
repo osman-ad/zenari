@@ -526,7 +526,7 @@ export function renderPrimeHomeView(
           ? `
         <header class="ph-mobile-topbar">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
+            <img src="/zenari-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
               <div class="ph-app-title">Zenari</div>
               <div class="ph-app-subtitle">All AI accounts, one workspace</div>
@@ -543,7 +543,7 @@ export function renderPrimeHomeView(
           : `
         <header class="ph-desktop-header">
           <div class="ph-brand-lockup">
-            <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
+            <img src="/zenari-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
               <h1 class="ph-desktop-title">Prime Workspace</h1>
               <p class="ph-desktop-sub">Unlimited isolated AI accounts · Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok &amp; Manus</p>
@@ -1077,7 +1077,7 @@ export function renderPrivacyLockOverlay(): string {
   return `
     <div class="ph-lock-overlay" role="dialog" aria-modal="true" aria-label="Zenari Privacy Lock">
       <div class="ph-lock-card">
-        <img src="/museprime-logo-rounded.png" alt="Zenari" class="ph-lock-logo" draggable="false" />
+        <img src="/zenari-logo-rounded.png" alt="Zenari" class="ph-lock-logo" draggable="false" />
         <h2 class="ph-lock-title">Zenari Locked</h2>
         <p class="ph-lock-sub">Enter your 4-digit PIN to unlock your AI sessions</p>
         <div class="ph-pin-dots">${dots}</div>

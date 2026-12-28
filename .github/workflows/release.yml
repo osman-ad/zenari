@@ -35,7 +35,7 @@ jobs:
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Releasing MusePrime ${VERSION} (${TAG})"
+          echo "Releasing Zenari ${VERSION} (${TAG})"
 
   windows:
     name: Windows x64 (MSI + Portable ZIP)
@@ -82,7 +82,7 @@ jobs:
       - name: Fetch sing-box sidecar binaries
         run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
 
-      - name: Build MusePrime (Tauri, MSI installer)
+      - name: Build Zenari (Tauri, MSI installer)
         run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi --config src-tauri/tauri.desktop.conf.json --ci
 
       - name: Collect Windows packages (MSI + Portable ZIP)
@@ -102,22 +102,22 @@ jobs:
             echo "::error::Compiled museprime.exe not found at $app_bin"
             exit 1
           fi
-          cp "$msi" "out/MusePrime_${VER}_x64.msi"
-          mkdir -p "portable_stage/MusePrime_${VER}_x64"
-          cp "$app_bin" "portable_stage/MusePrime_${VER}_x64/MusePrime.exe"
+          cp "$msi" "out/Zenari_${VER}_x64.msi"
+          mkdir -p "portable_stage/Zenari_${VER}_x64"
+          cp "$app_bin" "portable_stage/Zenari_${VER}_x64/Zenari.exe"
           if [ -f "$sing_bin" ]; then
-            cp "$sing_bin" "portable_stage/MusePrime_${VER}_x64/sing-box.exe"
+            cp "$sing_bin" "portable_stage/Zenari_${VER}_x64/sing-box.exe"
           fi
-          powershell.exe -NoProfile -Command "Compress-Archive -Path 'portable_stage/MusePrime_${VER}_x64' -DestinationPath 'out/MusePrime_${VER}_x64-portable.zip' -Force"
+          powershell.exe -NoProfile -Command "Compress-Archive -Path 'portable_stage/Zenari_${VER}_x64' -DestinationPath 'out/Zenari_${VER}_x64-portable.zip' -Force"
           ls -lh out
 
       - name: Upload Windows packages artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-windows-x64
+          name: zenari-windows-x64
           path: |
-            out/MusePrime_*_x64.msi
-            out/MusePrime_*_x64-portable.zip
+            out/Zenari_*_x64.msi
+            out/Zenari_*_x64-portable.zip
           if-no-files-found: error
 
   android:
@@ -259,14 +259,14 @@ jobs:
               exit 1
             fi
           done
-          cp "$apk" "out/MusePrime_${VER}_android.apk"
+          cp "$apk" "out/Zenari_${VER}_android.apk"
           ls -lh out
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-android-apk
-          path: out/MusePrime_*_android.apk
+          name: zenari-android-apk
+          path: out/Zenari_*_android.apk
           if-no-files-found: error
 
   publish:
@@ -315,8 +315,8 @@ jobs:
                   "size": p.stat().st_size,
               }
 
-          msi_name = f"MusePrime_{ver}_x64.msi"
-          apk_name = f"MusePrime_{ver}_android.apk"
+          msi_name = f"Zenari_{ver}_x64.msi"
+          apk_name = f"Zenari_{ver}_android.apk"
           manifest = {
               "version": ver,
               "notes": notes,
@@ -338,7 +338,7 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           {
-            echo "### ✨ What's New in MusePrime v${VER}"
+            echo "### ✨ What's New in Zenari v${VER}"
             echo ""
             cat release_notes.txt
             echo ""
@@ -346,13 +346,13 @@ jobs:
             echo ""
             echo "| Platform | Package |"
             echo "| :--- | :--- |"
-            echo "| 🪟 **Windows x64 (MSI Installer — Recommended)** | \`MusePrime_${VER}_x64.msi\` |"
-            echo "| 🪟 **Windows x64 (Portable ZIP — No Install)** | \`MusePrime_${VER}_x64-portable.zip\` |"
-            echo "| 🤖 **Android (Universal — ARM64 + ARMv7a)** | \`MusePrime_${VER}_android.apk\` |"
+            echo "| 🪟 **Windows x64 (MSI Installer — Recommended)** | \`Zenari_${VER}_x64.msi\` |"
+            echo "| 🪟 **Windows x64 (Portable ZIP — No Install)** | \`Zenari_${VER}_x64-portable.zip\` |"
+            echo "| 🤖 **Android (Universal — ARM64 + ARMv7a)** | \`Zenari_${VER}_android.apk\` |"
             echo ""
-            echo "> **Windows SmartScreen Note:** MusePrime is 100% open source and built transparently via GitHub Actions. Because this free indie release is not signed with a paid EV certificate, Windows SmartScreen may show an unrecognized publisher prompt — click **More info → Run anyway** (or use the **Portable \`.zip\`**)."
+            echo "> **Windows SmartScreen Note:** Zenari is 100% open source and built transparently via GitHub Actions. Because this free indie release is not signed with a paid EV certificate, Windows SmartScreen may show an unrecognized publisher prompt — click **More info → Run anyway** (or use the **Portable \`.zip\`**)."
             echo ""
-            echo "> **In-App Auto-Updates:** Already on v0.9.6+? Open MusePrime on Windows or Android and check for updates inside the app to download and install new releases in 1 click without uninstalling."
+            echo "> **In-App Auto-Updates:** Already on v0.9.6+? Open Zenari on Windows or Android and check for updates inside the app to download and install new releases in 1 click without uninstalling."
           } > release_body.md
 
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -362,6 +362,6 @@ jobs:
             gh release create "$TAG" dist/* \
               --latest \
               --target "$GITHUB_SHA" \
-              --title "MusePrime v${VER}" \
+              --title "Zenari v${VER}" \
               --notes-file release_body.md
           fi

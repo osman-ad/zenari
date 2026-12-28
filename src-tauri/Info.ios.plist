@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key>
-  <string>MusePrime</string>
+  <string>Zenari</string>
   <key>LSSupportsOpeningDocumentsInPlace</key>
   <true/>
   <key>UIFileSharingEnabled</key>
@@ -13,6 +13,6 @@
   <key>NSCameraUsageDescription</key>
   <string>Scan QR codes for LAN sync and quick account setup</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Sync encrypted MusePrime sessions across your devices on the same Wi-Fi network</string>
+  <string>Sync encrypted Zenari sessions across your devices on the same Wi-Fi network</string>
 </dict>
 </plist>

@@ -86,7 +86,7 @@ jobs:
       - name: Fetch sing-box macOS sidecars (arm64 + x64)
         run: node scripts/fetch-sing-box.mjs --targets aarch64-apple-darwin,x86_64-apple-darwin
 
-      - name: Build MusePrime macOS Universal (.app + .dmg)
+      - name: Build Zenari macOS Universal (.app + .dmg)
         env:
           CI: "true"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
@@ -113,11 +113,11 @@ jobs:
           ln -s /Applications dmg_stage/Applications
           rm -rf src-tauri/target/aarch64-apple-darwin src-tauri/target/x86_64-apple-darwin src-tauri/target/universal-apple-darwin
           df -h .
-          DMG_OUT="out/MusePrime_${VER}_macos_universal.dmg"
+          DMG_OUT="out/Zenari_${VER}_macos_universal.dmg"
           APP_MB="$(du -sm dmg_stage | awk '{print $1}')"
           DMG_MB=$(( APP_MB + 160 ))
           echo "Staging size: ${APP_MB}MB -> creating ${DMG_MB}MB HFS+ DMG"
-          hdiutil create -size "${DMG_MB}m" -fs HFS+ -volname "MusePrime ${VER}" -ov tmp_rw.dmg
+          hdiutil create -size "${DMG_MB}m" -fs HFS+ -volname "Zenari ${VER}" -ov tmp_rw.dmg
           MOUNT_DIR="$(hdiutil attach -nobrowse -noverify tmp_rw.dmg | grep '/Volumes/' | sed 's/.*\(\/Volumes\/.*\)/\1/' | head -n 1)"
           echo "Mounted at: $MOUNT_DIR"
           cp -a dmg_stage/. "$MOUNT_DIR/"
@@ -130,8 +130,8 @@ jobs:
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-macos-universal
-          path: out/MusePrime_*_macos_universal.dmg
+          name: zenari-macos-universal
+          path: out/Zenari_*_macos_universal.dmg
           if-no-files-found: error
 
       - name: Attach macOS Universal DMG to GitHub Release
@@ -141,24 +141,24 @@ jobs:
           VER: ${{ steps.target.outputs.version }}
         run: |
           set -euo pipefail
-          DMG="out/MusePrime_${VER}_macos_universal.dmg"
+          DMG="out/Zenari_${VER}_macos_universal.dmg"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$DMG" --clobber
             BODY="$(gh release view "$TAG" --json body -q .body)"
-            if ! printf '%s' "$BODY" | grep -q "MusePrime_${VER}_macos_universal.dmg"; then
+            if ! printf '%s' "$BODY" | grep -q "Zenari_${VER}_macos_universal.dmg"; then
               python3 - "$VER" <<'PY' > updated_body.md
           import os, subprocess, sys
           ver = sys.argv[1]
           tag = os.environ["TAG"]
           body = subprocess.check_output(["gh", "release", "view", tag, "--json", "body", "-q", ".body"], text=True)
-          mac_row = f"| 🍎 **macOS Universal (Apple Silicon M1–M4 + Intel `.dmg`)** | `MusePrime_{ver}_macos_universal.dmg` |"
+          mac_row = f"| 🍎 **macOS Universal (Apple Silicon M1–M4 + Intel `.dmg`)** | `Zenari_{ver}_macos_universal.dmg` |"
           mac_note = (
-              f"\n> **macOS Note:** Drag **MusePrime.app** into **Applications**. Because this community build is unsigned, "
-              f"if macOS says the app cannot be verified, run `xattr -cr /Applications/MusePrime.app` in Terminal (or click **Open Anyway** in **System Settings → Privacy & Security**).\n"
+              f"\n> **macOS Note:** Drag **Zenari.app** into **Applications**. Because this community build is unsigned, "
+              f"if macOS says the app cannot be verified, run `xattr -cr /Applications/Zenari.app` in Terminal (or click **Open Anyway** in **System Settings → Privacy & Security**).\n"
           )
-          linux_marker = f"`MusePrime_{ver}_amd64.deb` |"
-          ios_marker = f"`MusePrime_{ver}_ios.ipa` |"
-          apk_marker = f"`MusePrime_{ver}_android.apk` |"
+          linux_marker = f"`Zenari_{ver}_amd64.deb` |"
+          ios_marker = f"`Zenari_{ver}_ios.ipa` |"
+          apk_marker = f"`Zenari_{ver}_android.apk` |"
           if linux_marker in body:
               body = body.replace(linux_marker, linux_marker + "\n" + mac_row, 1)
           elif ios_marker in body:

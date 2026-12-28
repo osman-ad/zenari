@@ -1,6 +1,6 @@
-# Contributing to MusePrime
+# Contributing to Zenari
 
-Thanks for your interest in improving **MusePrime**!
+Thanks for your interest in improving **Zenari**!
 
 ## Development Setup
 

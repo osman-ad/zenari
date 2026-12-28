@@ -219,9 +219,12 @@ jobs:
             echo "::error::Unexpected CFBundleIdentifier: $BUNDLE_ID"
             exit 1
           fi
-          if [ "$DISPLAY_NAME" != "MusePrime" ]; then
+          if [ "$DISPLAY_NAME" != "Zenari" ] && [ "$DISPLAY_NAME" != "MusePrime" ]; then
             echo "::error::Unexpected CFBundleDisplayName: $DISPLAY_NAME"
             exit 1
+          fi
+          if [ "$DISPLAY_NAME" != "Zenari" ]; then
+            echo "::warning::IPA display name is $DISPLAY_NAME (expected Zenari; rebrand pending in iOS bundle)"
           fi
           if [ ! -f "$APP_PATH/$EXEC_NAME" ]; then
             echo "::error::Missing executable $APP_PATH/$EXEC_NAME"
@@ -236,7 +239,7 @@ jobs:
           mkdir -p "$STAGE/Payload" out
           cp -R "$APP_PATH" "$STAGE/Payload/"
 
-          OUT_IPA="$(pwd)/out/MusePrime_${VER}_ios.ipa"
+          OUT_IPA="$(pwd)/out/Zenari_${VER}_ios.ipa"
           (cd "$STAGE" && zip -qry "$OUT_IPA" Payload)
           unzip -tq "$OUT_IPA"
           ls -lh out
@@ -244,8 +247,8 @@ jobs:
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: museprime-ios-ipa
-          path: out/MusePrime_*_ios.ipa
+          name: zenari-ios-ipa
+          path: out/Zenari_*_ios.ipa
           if-no-files-found: error
 
       - name: Attach IPA to GitHub Release
@@ -255,7 +258,7 @@ jobs:
           VER: ${{ steps.target.outputs.version }}
         run: |
           set -euo pipefail
-          IPA="out/MusePrime_${VER}_ios.ipa"
+          IPA="out/Zenari_${VER}_ios.ipa"
           for i in $(seq 1 30); do
             if gh release view "$TAG" >/dev/null 2>&1; then
               break
@@ -266,15 +269,15 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$IPA" --clobber
             BODY="$(gh release view "$TAG" --json body -q .body)"
-            if ! printf '%s' "$BODY" | grep -q "MusePrime_${VER}_ios.ipa"; then
+            if ! printf '%s' "$BODY" | grep -q "Zenari_${VER}_ios.ipa"; then
               python3 - "$VER" <<'PY' > updated_body.md
           import os, subprocess, sys
           ver = sys.argv[1]
           tag = os.environ["TAG"]
           body = subprocess.check_output(["gh", "release", "view", tag, "--json", "body", "-q", ".body"], text=True)
-          ios_row = f"| 🍎 **iOS 16+ (Unsigned IPA — SideStore / AltStore / Sideloadly / TrollStore)** | `MusePrime_{ver}_ios.ipa` |"
-          ios_note = f"\n> **iOS Sideloading Note:** `MusePrime_{ver}_ios.ipa` is an unsigned `arm64` IPA for iOS 16.0+. Install on your iPhone using **SideStore**, **AltStore**, **Sideloadly**, **ESign**, or **TrollStore** (free Apple ID works with SideStore / AltStore / Sideloadly).\n"
-          apk_marker = f"`MusePrime_{ver}_android.apk` |"
+          ios_row = f"| 🍎 **iOS 16+ (Unsigned IPA — SideStore / AltStore / Sideloadly / TrollStore)** | `Zenari_{ver}_ios.ipa` |"
+          ios_note = f"\n> **iOS Sideloading Note:** `Zenari_{ver}_ios.ipa` is an unsigned `arm64` IPA for iOS 16.0+. Install on your iPhone using **SideStore**, **AltStore**, **Sideloadly**, **ESign**, or **TrollStore** (free Apple ID works with SideStore / AltStore / Sideloadly).\n"
+          apk_marker = f"`Zenari_{ver}_android.apk` |"
           if apk_marker in body:
               body = body.replace(apk_marker, apk_marker + "\n" + ios_row, 1)
           else:
@@ -298,7 +301,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          IPA="out/MusePrime_${VER}_ios.ipa"
+          IPA="out/Zenari_${VER}_ios.ipa"
           if [ ! -f "altstore.json" ] || [ ! -f "$IPA" ]; then
             exit 0
           fi
@@ -309,8 +312,8 @@ jobs:
           data = json.loads(p.read_text(encoding="utf-8"))
           size = pathlib.Path(ipa_path).stat().st_size
           now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-          url = f"https://github.com/{repo}/releases/download/{tag}/MusePrime_{ver}_ios.ipa"
-          desc = f"MusePrime v{ver} for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support."
+          url = f"https://github.com/{repo}/releases/download/{tag}/Zenari_{ver}_ios.ipa"
+          desc = f"Zenari v{ver} for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support."
           app = data["apps"][0]
           app["version"] = ver
           app["versionDate"] = now
@@ -343,8 +346,8 @@ jobs:
           data = json.loads(p.read_text(encoding="utf-8"))
           size = pathlib.Path(ipa_path).stat().st_size
           now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-          url = f"https://github.com/{repo}/releases/download/{tag}/MusePrime_{ver}_ios.ipa"
-          desc = f"MusePrime v{ver} for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support."
+          url = f"https://github.com/{repo}/releases/download/{tag}/Zenari_{ver}_ios.ipa"
+          desc = f"Zenari v{ver} for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support."
           app = data["apps"][0]
           app["version"] = ver
           app["versionDate"] = now

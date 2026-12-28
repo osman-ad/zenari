@@ -4324,7 +4324,7 @@ async function openSpecialThanksModal(force = false): Promise<void> {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<img class="${escapeHtml(className)}" src="/museprime-logo-rounded.png" alt="Zenari" draggable="false" style="border-radius:22%;object-fit:cover;" />`;
+  return `<img class="${escapeHtml(className)}" src="/zenari-logo-rounded.png" alt="Zenari" draggable="false" style="border-radius:22%;object-fit:cover;" />`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
