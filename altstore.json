@@ -20,11 +20,11 @@
       "iconURL": "https://raw.githubusercontent.com/osman-ad/zenari/main/public/museprime-logo-rounded.png",
       "tintColor": "#2563EB",
       "category": "productivity",
-      "version": "0.9.8",
-      "versionDate": "2026-12-28T13:10:03Z",
-      "versionDescription": "Zenari v0.9.8 for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support.",
-      "downloadURL": "https://github.com/osman-ad/zenari/releases/download/v0.9.8/Zenari_0.9.8_ios.ipa",
-      "size": 18194794,
+      "version": "0.9.11",
+      "versionDate": "2026-12-28T14:12:25Z",
+      "versionDescription": "Zenari v0.9.11 for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support.",
+      "downloadURL": "https://github.com/osman-ad/zenari/releases/download/v0.9.11/Zenari_0.9.11_ios.ipa",
+      "size": 18259316,
       "screenshotURLs": [
         "https://raw.githubusercontent.com/osman-ad/zenari/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
         "https://raw.githubusercontent.com/osman-ad/zenari/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
@@ -56,6 +56,14 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.9.11",
+          "date": "2026-12-28T14:12:25Z",
+          "localizedDescription": "Zenari v0.9.11 for iOS 16+ (arm64) — latest fixes, isolated multi-AI containers, and proxy support.",
+          "downloadURL": "https://github.com/osman-ad/zenari/releases/download/v0.9.11/Zenari_0.9.11_ios.ipa",
+          "size": 18259316,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "0.9.8",
           "date": "2026-12-28T13:10:03Z",
