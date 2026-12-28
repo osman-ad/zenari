@@ -12,6 +12,7 @@ on:
       - "index.html"
       - "package.json"
       - "package-lock.json"
+      - "android-signing/**"
       - ".github/workflows/release.yml"
 
 permissions:
