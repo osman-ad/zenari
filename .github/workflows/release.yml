@@ -213,17 +213,17 @@ jobs:
           ALIAS: ${{ secrets.ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$SIGNING_KEY" ]; then
-            echo "::error::SIGNING_KEY secret is missing — refusing to build with a disposable key that breaks in-place updates."
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$KEY_STORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
+          elif [ -f android-signing/release.jks ]; then
+            cp android-signing/release.jks "$RUNNER_TEMP/release.jks"
+            sed "s|^storeFile=.*|storeFile=$RUNNER_TEMP/release.jks|" android-signing/keystore.properties > src-tauri/gen/android/keystore.properties
+            echo "::notice::Using the committed android-signing keystore. Add SIGNING_KEY/KEY_STORE_PASSWORD/ALIAS/KEY_PASSWORD secrets to move it out of the repo."
+          else
+            echo "::error::No Android signing key found (no SIGNING_KEY secret and no android-signing/release.jks)."
             exit 1
           fi
-          echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.jks"
-          cat > src-tauri/gen/android/keystore.properties <<EOF
-          storeFile=$RUNNER_TEMP/release.jks
-          storePassword=$KEY_STORE_PASSWORD
-          keyAlias=$ALIAS
-          keyPassword=$KEY_PASSWORD
-          EOF
 
       - name: Build universal signed APK (ARM64 + ARMv7a)
         env:
