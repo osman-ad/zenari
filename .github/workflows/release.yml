@@ -38,7 +38,7 @@ jobs:
           echo "Releasing Zenari ${VERSION} (${TAG})"
 
   windows:
-    name: Windows x64 (MSI + Portable ZIP)
+    name: Windows x64 (MSI + NSIS EXE + Portable ZIP)
     needs: version
     runs-on: windows-latest
     timeout-minutes: 70
@@ -83,7 +83,7 @@ jobs:
         run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
 
       - name: Build Zenari (Tauri, MSI installer)
-        run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi --config src-tauri/tauri.desktop.conf.json --ci
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi,nsis --config src-tauri/tauri.desktop.conf.json --ci
 
       - name: Collect Windows packages (MSI + Portable ZIP)
         env:
@@ -103,6 +103,12 @@ jobs:
             exit 1
           fi
           cp "$msi" "out/Zenari_${VER}_x64.msi"
+          exe=$(find src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis -maxdepth 1 -type f -name '*.exe' | head -n 1)
+          if [ -z "$exe" ]; then
+            echo "::error::No NSIS *.exe installer found"
+            exit 1
+          fi
+          cp "$exe" "out/Zenari_${VER}_x64-setup.exe"
           mkdir -p "portable_stage/Zenari_${VER}_x64"
           cp "$app_bin" "portable_stage/Zenari_${VER}_x64/Zenari.exe"
           if [ -f "$sing_bin" ]; then
@@ -117,6 +123,7 @@ jobs:
           name: zenari-windows-x64
           path: |
             out/Zenari_*_x64.msi
+            out/Zenari_*_x64-setup.exe
             out/Zenari_*_x64-portable.zip
           if-no-files-found: error
 
@@ -347,6 +354,7 @@ jobs:
             echo "| Platform | Package |"
             echo "| :--- | :--- |"
             echo "| 🪟 **Windows x64 (MSI Installer — Recommended)** | \`Zenari_${VER}_x64.msi\` |"
+            echo "| 🪟 **Windows x64 (Setup EXE — NSIS Installer)** | \`Zenari_${VER}_x64-setup.exe\` |"
             echo "| 🪟 **Windows x64 (Portable ZIP — No Install)** | \`Zenari_${VER}_x64-portable.zip\` |"
             echo "| 🤖 **Android (Universal — ARM64 + ARMv7a)** | \`Zenari_${VER}_android.apk\` |"
             echo ""
