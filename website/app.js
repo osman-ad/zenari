@@ -63,6 +63,11 @@ const RELEASES_BASE = "https://github.com/osman-ad/zenari";
     requestAnimationFrame(() => h.classList.add("in"));
   });
 
+  /* verification escape hatch: ?static shows every reveal immediately */
+  if (new URLSearchParams(location.search).has("static")) {
+    document.querySelectorAll(".reveal").forEach(el => el.classList.add("on"));
+  }
+
   /* reveal on scroll */
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
