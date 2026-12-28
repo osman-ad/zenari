@@ -1,0 +1,287 @@
+/* ============================================================
+   Zenari theme — "calm desk"
+   Zenari's own design language, replacing the MusePrime look.
+   Deep green-black dark / warm paper light, mint + amber,
+   Instrument Serif display, JetBrains Mono labels, Inter UI.
+   Loaded last: token overrides + chrome polish only.
+   ============================================================ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-600.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-400-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --zen-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --zen-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* warm paper light — no MusePrime white-teal glass */
+  --rail-bg: #eee9dd;
+  --rail-hover: #e5dfd1;
+  --rail-active: #eae5d8;
+  --list-bg: #f8f5ee;
+  --stage-bg: #f1ede3;
+  --card-hover: #f2eee4;
+  --card-active: #ece7d9;
+  --card-active-border: #1f7a63;
+  --border: rgba(28, 38, 34, 0.10);
+  --border-strong: rgba(28, 38, 34, 0.18);
+  --text-main: #1c2622;
+  --text-sub: #57685f;
+  --text-muted: #8d978f;
+  --primary: #1f7a63;
+  --primary-hover: #175f4c;
+  --primary-soft: rgba(31, 122, 99, 0.10);
+  --warn-bg: #f7efdd;
+  --warn-border: #e5d3a8;
+  --warn-text: #7a5410;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  /* deep green-black — the site's night palette */
+  --rail-bg: #101512;
+  --rail-hover: #171e19;
+  --rail-active: #1c241e;
+  --list-bg: #131a15;
+  --stage-bg: #0c110e;
+  --card-hover: #1a221c;
+  --card-active: #1f2a23;
+  --card-active-border: #8fe0c3;
+  --border: rgba(236, 233, 226, 0.08);
+  --border-strong: rgba(236, 233, 226, 0.16);
+  --text-main: #ece9e2;
+  --text-sub: #a2aca5;
+  --text-muted: #6e7a72;
+  --primary: #8fe0c3;
+  --primary-hover: #a7ecd6;
+  --primary-soft: rgba(143, 224, 195, 0.13);
+  --danger: #e88080;
+  --warn-bg: rgba(232, 163, 61, 0.12);
+  --warn-border: rgba(232, 163, 61, 0.32);
+  --warn-text: #e8c98a;
+}
+
+/* prime hub tokens */
+:root {
+  --ph-bg: #f1ede3;
+  --ph-surface: #f8f5ee;
+  --ph-surface-2: #ece7d9;
+  --ph-border: rgba(28, 38, 34, 0.10);
+  --ph-border-strong: rgba(28, 38, 34, 0.17);
+  --ph-text: #1c2622;
+  --ph-text-muted: #57685f;
+  --ph-accent: #1f7a63;
+  --ph-accent-soft: rgba(31, 122, 99, 0.10);
+  --ph-amber: #b45309;
+  --ph-shadow-sm: 0 1px 2px rgba(28, 38, 34, 0.05);
+  --ph-shadow-md: 0 6px 20px rgba(28, 38, 34, 0.08);
+}
+html[data-theme="dark"],
+:root.dark {
+  --ph-bg: #0c110e;
+  --ph-surface: #131a15;
+  --ph-surface-2: #1a221c;
+  --ph-border: rgba(236, 233, 226, 0.08);
+  --ph-border-strong: rgba(236, 233, 226, 0.16);
+  --ph-text: #ece9e2;
+  --ph-text-muted: #a2aca5;
+  --ph-accent: #8fe0c3;
+  --ph-accent-soft: rgba(143, 224, 195, 0.13);
+  --ph-emerald: #34d399;
+  --ph-emerald-soft: rgba(52, 211, 153, 0.14);
+  --ph-amber: #e8a33d;
+  --ph-rose: #f28b8b;
+  --ph-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --ph-shadow-md: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --ph-bg: #0c110e;
+    --ph-surface: #131a15;
+    --ph-surface-2: #1a221c;
+    --ph-border: rgba(236, 233, 226, 0.08);
+    --ph-border-strong: rgba(236, 233, 226, 0.16);
+    --ph-text: #ece9e2;
+    --ph-text-muted: #a2aca5;
+    --ph-accent: #8fe0c3;
+    --ph-accent-soft: rgba(143, 224, 195, 0.13);
+    --ph-emerald: #34d399;
+    --ph-emerald-soft: rgba(52, 211, 153, 0.14);
+    --ph-amber: #e8a33d;
+    --ph-rose: #f28b8b;
+    --ph-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --ph-shadow-md: 0 8px 26px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ---------- typography: the human signature ---------- */
+h1, h2 {
+  font-family: var(--zen-display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+.sync-section-title, .qq-section-title, .me-section-title, .group-empty-title {
+  font-family: var(--zen-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.status-pill, .count-badge, .rail-pending-tag, .shortcut-status-pill, .glass-cmd-kbd {
+  font-family: var(--zen-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- glass off: flat surfaces, hairlines ---------- */
+[class*="glass-"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.glass-topbar {
+  background: var(--stage-bg) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.glass-seg-pill, .glass-icon-pill, .glass-account-pill, .glass-cmd-pill {
+  background: var(--list-bg) !important;
+  border: 1px solid var(--border) !important;
+}
+.glass-seg-btn.active, .glass-seg-btn:hover {
+  background: var(--primary-soft) !important;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  border-radius: 9px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.btn.primary {
+  color: #f8f5ee;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .btn.primary {
+  color: #0c110e;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:focus-visible,
+:focus-visible {
+  outline: 2px solid var(--warn-text);
+  outline-offset: 2px;
+}
+
+/* ---------- rail: hairline active, no glow ---------- */
+.rail-btn.active .rail-logo-box {
+  border-color: var(--primary) !important;
+  box-shadow: inset 0 0 0 1px var(--primary-soft) !important;
+}
+.rail-logo-box {
+  border-radius: 11px;
+}
+.rail-brand-img {
+  border-radius: 10px;
+}
+
+/* ---------- cards & rows ---------- */
+.account-row {
+  border-radius: 10px;
+}
+.card, [class*="-card"] {
+  border-radius: 10px;
+}
+
+/* ---------- scrollbars ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- selection & touch ---------- */
+::selection {
+  background: var(--primary-soft);
+  color: var(--text-main);
+}
+@media (hover: none) {
+  .btn {
+    min-height: 40px;
+  }
+  .rail-btn {
+    padding: 8px 0;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

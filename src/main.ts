@@ -52,6 +52,7 @@ if (typeof window !== "undefined") {
 }
 import "./styles.css";
 import "./prime_hub.css";
+import "./zenari-theme.css";
 import {
   ICON_PH_ACCOUNTS,
   ICON_PH_BROADCAST,
