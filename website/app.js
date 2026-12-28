@@ -45,6 +45,8 @@ const RELEASES_BASE = "https://github.com/osman-ad/zenari";
           s.className = "w"; s.textContent = part;
           frag.appendChild(s);
         });
+      } else if (node.nodeName === "BR") {
+        frag.appendChild(node.cloneNode(false));
       } else if (node.nodeType === Node.ELEMENT_NODE) {
         node.textContent.split(/(\s+)/).forEach(part => {
           if (!part) return;
@@ -64,6 +66,6 @@ const RELEASES_BASE = "https://github.com/osman-ad/zenari";
   /* reveal on scroll */
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
-  }, { threshold: 0.12 });
+  }, { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 })();
