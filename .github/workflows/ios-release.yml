@@ -2,8 +2,6 @@ name: Build & Attach iOS IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
     inputs:
       tag:
         description: "Release tag to build & attach IPA for (leave empty for latest release)"
@@ -31,7 +29,7 @@ permissions:
 jobs:
   ios:
     name: iOS arm64 (Unsigned Sideload IPA)
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
