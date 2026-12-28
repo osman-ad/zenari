@@ -201,7 +201,7 @@ footer { border-top: 1px solid var(--line); padding: 52px 0 64px; color: var(--s
 .g-block .g-intro { color: var(--sub); margin: 0 0 8px; max-width: 640px; }
 
 /* ---------- reveal ---------- */
-html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
+html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
 html.js .reveal.on { opacity: 1; transform: none; }
 html:not(.js) .reveal { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
