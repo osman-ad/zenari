@@ -4,35 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Zenari - Every AI you use, on one desk</title>
-    <meta name="description" content="Zenari is a free, open-source multi-AI workspace. Unlimited AI accounts side by side, group-chat orchestration, per-account proxy and VPN, browser extensions, on Windows, macOS, Linux and Android." />
+    <meta name="description" content="Zenari is a free, open-source multi-AI workspace. All your AI accounts open at once, group chat across models, a proxy per account, and a real browser under the hood. Windows, macOS, Linux and Android." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Zenari - Every AI you use, on one desk" />
-    <meta property="og:description" content="Unlimited AI accounts side by side, group-chat orchestration, per-account proxy and VPN, browser extensions." />
+    <meta property="og:description" content="All your AI accounts open at once, group chat across models, a proxy per account. Free and open source." />
     <meta property="og:image" content="./assets/desktop-v05-overview.png" />
-    <meta name="theme-color" content="#060e0c" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b100e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="./assets/zenari-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="bg-aurora" aria-hidden="true">
-      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
-      <span class="bg-grid"></span><span class="bg-noise"></span>
-    </div>
-
     <header class="topbar">
       <div class="wrap topbar-in">
         <a class="brand" href="./index.html">
           <img src="./assets/zenari-mark.svg" alt="" />
-          Zenari <span class="ver">v0.9.10</span>
+          Zenari <span class="ver">v0.9.11</span>
         </a>
         <nav class="topnav">
-          <a href="#features">Features</a>
+          <a href="#inside">Inside the app</a>
           <a href="./guide.html">Guide</a>
-          <a href="#faq">FAQ</a>
+          <a href="#faq">Questions</a>
           <a href="#" data-repo-link>GitHub</a>
         </nav>
         <div class="top-actions">
@@ -45,169 +40,176 @@
     <main>
       <section class="hero">
         <div class="wrap">
-          <p class="hero-badge"><span class="dot"></span> Free and open source · no subscription</p>
-          <h1 class="split">Every AI you use,<br /><em>on one desk.</em></h1>
-          <p class="lead">
-            Zenari keeps unlimited AI accounts open side by side. ChatGPT, Gemini, Claude, DeepSeek,
-            Grok, Muse and more, each in its own isolated session. Group them in one conversation,
-            route each through its own proxy, and stay signed in everywhere at once.
+          <p class="kicker reveal">Free and open source. No subscription, no account with us.</p>
+          <h1 class="reveal">Every AI you use,<br /><em>on one desk.</em></h1>
+          <p class="lead reveal">
+            Zenari keeps all your AI accounts open at once, each in its own window with its own
+            login. One click to switch when a limit runs out. No logging out, no browser juggling,
+            no wondering which account still has quota left.
           </p>
-          <div class="hero-cta">
-            <a class="btn solid" href="#download">Download Zenari</a>
+          <div class="hero-cta reveal">
+            <a class="btn solid" href="#download">Download for your platform</a>
             <a class="btn outline" href="./guide.html">Read the guide</a>
           </div>
-          <p class="hero-note"><b>Windows · macOS · Linux · Android.</b> No subscription, no API key needed for normal web AIs.</p>
+          <p class="hero-note reveal">Windows · macOS · Linux · Android. You sign in with your own accounts, the way you already do in a browser.</p>
 
           <figure class="shot hero-shot reveal">
             <img src="./assets/desktop-v05-overview.png" alt="Zenari desktop overview with several AI chats open side by side" loading="eager" />
-            <figcaption class="shot-cap">The Zenari desk: several AI chats side by side, one click to switch accounts</figcaption>
+            <figcaption class="shot-cap">The desk itself: several chats at once, one click between accounts</figcaption>
           </figure>
         </div>
       </section>
 
-      <section class="ticker-sec">
-        <div class="ticker" aria-hidden="true">
-          <div class="ticker-track">
-            <span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>DeepSeek</span><span>Grok</span><span>Perplexity</span><span>Mistral</span><span>Qwen</span><span>Copilot</span><span>Poe</span><span>Glass</span><span>Muse</span>
-            <span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>DeepSeek</span><span>Grok</span><span>Perplexity</span><span>Mistral</span><span>Qwen</span><span>Copilot</span><span>Poe</span><span>Glass</span><span>Muse</span>
-          </div>
+      <section class="works-with">
+        <div class="wrap">
+          <p>Signed in directly: ChatGPT · Claude · Gemini · DeepSeek · Grok · Copilot · Mistral · Qwen · Poe · Perplexity · Muse, and any other site that runs in a browser.</p>
         </div>
       </section>
 
-      <section id="features">
-        <div class="wrap">
-          <p class="sec-label">What is inside</p>
-          <h2 class="sec-title">Built for people who use more than one AI</h2>
-          <p class="sec-lead">Everything below is already in the app. No add-ons, no middleman service between you and your accounts.</p>
-          <div class="grid-6">
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+      <section id="inside">
+        <div class="wrap inside-grid">
+          <div class="inside-intro">
+            <p class="sec-label">Inside the app</p>
+            <h2 class="sec-title reveal">What the app<br /><em>actually</em> does</h2>
+            <p class="sec-lead reveal">
+              No feature wall. These are the six things people use it for every day.
+            </p>
+            <aside class="maker-note reveal">
+              <p class="maker-tag">Why I built it</p>
+              <p>
+                I kept five AI chats open across three browser profiles and still lost track of
+                which account had free quota left. Zenari is the fix I wanted: every account signed
+                in, every window visible, each one free to live in its own region. If your Tuesday
+                looks like that, it might help you too.
+              </p>
+            </aside>
+          </div>
+          <div class="frows">
+            <article class="frow reveal">
               <span class="fnum">01</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c3.5 0 5 2.6 5 6s1.5 9-5 9-5-5.6-5-9 1.5-6 5-6Z" opacity="0"/><circle cx="8.5" cy="12" r="5.2"/><circle cx="15.5" cy="12" r="5.2"/></svg></span>
-              <h3>Unlimited accounts</h3>
-              <p>Keep every account of every AI logged in at once, each inside its own isolated container. When a free limit runs out, <b>switch in one tap</b> instead of logging out and in.</p>
+              <div>
+                <h3>Every account, always signed in</h3>
+                <p>Unlimited accounts across all your AIs, each in its own isolated session. When a free limit runs out, switching is one click, not a logout-login dance.</p>
+              </div>
             </article>
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+            <article class="frow reveal">
               <span class="fnum">02</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 21V9"/></svg></span>
-              <h3>Windows side by side</h3>
-              <p>Open as many AI chats as your screen can hold and see them at the same time. Resize, snap and scroll them like real windows, not browser tabs.</p>
+              <div>
+                <h3>Real windows, not tabs</h3>
+                <p>Open as many chats as your screen can hold and see them all at once. Resize, snap and scroll them like any proper window.</p>
+              </div>
             </article>
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+            <article class="frow reveal">
               <span class="fnum">03</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 14.5h5"/></svg></span>
-              <h3>Group chat and Broadcast</h3>
-              <p>Put several AIs into one conversation. Send one prompt and <b>every model answers in turn</b>, so you can compare answers without copy-pasting between tabs.</p>
+              <div>
+                <h3>Group chat across models</h3>
+                <p>Put several AIs into one conversation. One prompt, and every model answers in turn, so comparing takes seconds instead of copy-paste gymnastics.</p>
+              </div>
             </article>
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+            <article class="frow reveal">
               <span class="fnum">04</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5.5L12 2 4 5.5V12c0 6.5 8 10 8 10Z"/><path d="M9 12l2 2 4-4.5"/></svg></span>
-              <h3>Proxy and VPN per account</h3>
-              <p>Give any account its own HTTP, HTTPS or SOCKS5 proxy, or use the <b>built-in sing-box VPN</b> on Android. Different regions can stay logged in at the same time.</p>
+              <div>
+                <h3>Its own route, per account</h3>
+                <p>Any account can sit behind its own HTTP, HTTPS or SOCKS5 proxy, or the built-in VPN on Android, so regions never collide.</p>
+              </div>
             </article>
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+            <article class="frow reveal">
               <span class="fnum">05</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 5.5 10 9l-4.5 1L3 12.5 8 14l2 5 2.5-2.5L14 12l3.5-3.5a2.8 2.8 0 1 0-4-4Z"/><path d="M19 15l2 2-2 2"/></svg></span>
-              <h3>Browser extensions</h3>
-              <p>On the desktop build, load your Chrome extensions and they work inside your AI windows, because Zenari runs a real browser under the hood.</p>
+              <div>
+                <h3>Extensions carry over</h3>
+                <p>The desktop build runs a real browser under the hood, so your Chrome extensions work inside the AI windows.</p>
+              </div>
             </article>
-            <article class="fcard reveal">
-              <span class="gold-spark"></span>
+            <article class="frow reveal">
               <span class="fnum">06</span>
-              <span class="fico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5 20 3m-3 3 3 3m-7 7 3 3"/></svg></span>
-              <h3>Your accounts, your keys</h3>
-              <p>Accounts log in <b>directly, with no gateway or API key</b> in the middle. Bring your own key only if you want to. Sync between your devices is end-to-end encrypted.</p>
+              <div>
+                <h3>Nothing in the middle</h3>
+                <p>You sign in directly with your own accounts. No gateway, no relay, and no API key unless you deliberately want one. Data stays on your machine.</p>
+              </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section>
-        <div class="wrap">
-          <div class="bento">
-            <figure class="shot reveal">
-              <img src="./assets/desktop-group-chat.png" alt="Group chat with several AI models answering in one conversation" loading="lazy" />
-              <figcaption class="shot-cap">Group chat: one prompt, several models answering in the same thread</figcaption>
-            </figure>
-            <figure class="shot reveal">
-              <img src="./assets/desktop-v05-proxy-pool.png" alt="Proxy pool settings in Zenari" loading="lazy" />
-              <figcaption class="shot-cap">Proxy pool: a dedicated route for each account</figcaption>
-            </figure>
-          </div>
+      <section class="gallery">
+        <div class="wrap gal-grid">
+          <figure class="shot reveal">
+            <img src="./assets/desktop-group-chat.png" alt="Group chat with several AI models answering in one conversation" loading="lazy" />
+            <figcaption class="shot-cap">Group chat: one prompt, four answers, same thread</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="./assets/desktop-v05-proxy-pool.png" alt="Proxy pool settings in Zenari" loading="lazy" />
+            <figcaption class="shot-cap">The proxy pool: each account walks out of its own door</figcaption>
+          </figure>
         </div>
       </section>
 
       <section id="download">
         <div class="wrap">
           <p class="sec-label">Download</p>
-          <h2 class="sec-title">Pick your platform</h2>
-          <p class="sec-lead">Every release is built straight from the open-source code. Installers for desktop and the Android APK appear on the GitHub releases page.</p>
-          <div class="dl-grid">
+          <h2 class="sec-title reveal">Where to get it</h2>
+          <p class="sec-lead reveal">
+            Built straight from the public code and published on GitHub Releases. No store, no
+            signup, nothing that phones home.
+          </p>
+          <div class="dl-grid reveal">
             <a class="dl-tile" href="#" data-release="Zenari_*_x64.msi">
-              <span class="osico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5ZM11.5 4.2 21 3v8.5h-9.5V4.2ZM3 12.5h7.5v7.1L3 18.5v-6ZM11.5 12.5H21V21l-9.5-1.3v-7.2Z"/></svg></span>
               <span class="os">Windows</span>
-              <span class="arch">10 / 11 · 64-bit installer</span>
+              <span class="arch">msi installer · ~26 MB</span>
               <span class="get">Get the installer →</span>
             </a>
             <a class="dl-tile" href="#" data-release="macos">
-              <span class="osico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.9c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.4-.9-2.4-3.6-.3-.1.3.9.3.9ZM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.9-1 2.9 1 .1 2.1-.5 2.8-1.3Z"/></svg></span>
               <span class="os">macOS</span>
-              <span class="arch">Apple Silicon and Intel</span>
+              <span class="arch">dmg · Apple Silicon and Intel</span>
               <span class="get">Get the app →</span>
             </a>
             <a class="dl-tile" href="#" data-release="linux">
-              <span class="osico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.2 0-3.2 1.8-3.2 3.6 0 1.4-.3 2.2-1 3.2-.8 1.1-1.6 2.3-1.6 4 0 2.9 2.6 4.9 5.8 4.9s5.8-2 5.8-4.9c0-1.7-.8-2.9-1.6-4-.7-1-1-1.8-1-3.2C15.2 4.8 14.2 3 12 3Z"/><circle cx="10.4" cy="7.5" r="0.6" fill="currentColor"/><circle cx="13.6" cy="7.5" r="0.6" fill="currentColor"/></svg></span>
               <span class="os">Linux</span>
               <span class="arch">.deb and .AppImage</span>
               <span class="get">Get the app →</span>
             </a>
             <a class="dl-tile" href="#" data-release="android">
-              <span class="osico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
               <span class="os">Android</span>
-              <span class="arch">APK · built-in per-app VPN</span>
+              <span class="arch">apk · ~38 MB · per-app VPN inside</span>
               <span class="get">Get the APK →</span>
             </a>
           </div>
-          <p class="dl-note">iOS is planned for a later release.</p>
+          <p class="dl-note reveal">iOS is on the roadmap. Older releases stay downloadable on the same page.</p>
         </div>
       </section>
 
       <section id="faq">
         <div class="wrap">
-          <p class="sec-label">FAQ</p>
-          <h2 class="sec-title">Short answers</h2>
-          <div class="faq">
+          <p class="sec-label">Questions</p>
+          <h2 class="sec-title reveal">Short, honest answers</h2>
+          <div class="faq reveal">
             <details open>
-              <summary>Is Zenari really free?</summary>
-              <p class="a">Yes. Zenari is open source under the Apache-2.0 license. Every installer is built from the public code, and nothing in the app asks for a subscription.</p>
+              <summary>Is it really free?</summary>
+              <p class="a">Yes. Apache-2.0 open source, built from the public repo. Nothing in the app asks for payment, and there is no pro tier to upsell you to.</p>
             </details>
             <details>
               <summary>Do I need an API key?</summary>
-              <p class="a">No. You sign in with your own accounts, the same way you would in a browser, and the app keeps those sessions alive. An API key is only needed if you deliberately add one for a custom model.</p>
+              <p class="a">No. You sign in with your own accounts the same way you would in a browser. A key only comes in if you deliberately add one for a custom model.</p>
             </details>
             <details>
               <summary>How do accounts stay separate?</summary>
-              <p class="a">Each account lives in its own isolated profile with its own cookies and storage. What one account sees, the others do not, and switching takes one tap.</p>
+              <p class="a">Each one lives in its own profile with its own cookies and storage. What one account sees, the others don't, and switching takes one tap.</p>
             </details>
             <details>
-              <summary>Can I use extensions?</summary>
-              <p class="a">On the desktop builds, yes. Zenari embeds a full browser, so you can load Chrome extensions and they work inside your AI windows. On the web version, browser sandboxes block extensions, so use the desktop app for that.</p>
+              <summary>Can I use my extensions?</summary>
+              <p class="a">On the desktop builds, yes, because it's a real browser inside. The web version can't load them; browsers don't allow their own sandbox to be extended that way.</p>
             </details>
             <details>
-              <summary>How does the VPN work on mobile?</summary>
-              <p class="a">The Android build carries an internal sing-box VPN. It routes traffic per app, so your AI accounts can sit behind different regions without a separate VPN app.</p>
+              <summary>How does the VPN work on Android?</summary>
+              <p class="a">The app carries sing-box inside and routes traffic per app, so your AI accounts can sit behind different regions without a separate VPN app.</p>
             </details>
             <details>
               <summary>Where does my data live?</summary>
-              <p class="a">On your device. Chats and account sessions are stored locally, and syncing between your own devices is end-to-end encrypted, so the server only ever sees ciphertext.</p>
+              <p class="a">On your device. Chats and sessions are stored locally, and sync between your own devices is end-to-end encrypted.</p>
             </details>
             <details>
               <summary>Where are the downloads?</summary>
-              <p class="a">On the GitHub releases page, linked from every tile above. Each release carries the Windows installer, macOS and Linux builds and the Android APK.</p>
+              <p class="a">On the GitHub Releases page. Every tile above leads there, and each release keeps the Windows installer, desktop builds and the Android APK.</p>
             </details>
           </div>
         </div>
@@ -216,27 +218,15 @@
 
     <footer>
       <div class="wrap foot-in">
-        <div>
-          <span class="foot-brand"><img src="./assets/zenari-mark.svg" alt="" /> Zenari</span>
-          <p>A calm desk for every AI you use. Free, open source, Apache-2.0. Based on the MusePrime project.</p>
-        </div>
-        <div>
-          <p class="foot-tag">Explore</p>
-          <nav>
-            <a href="#features">Features</a>
-            <a href="./guide.html">Guide</a>
-            <a href="#download">Download</a>
-          </nav>
-        </div>
-        <div>
-          <p class="foot-tag">Project</p>
-          <nav>
-            <a href="#" data-repo-link>GitHub</a>
-            <a href="#" data-repo-link>Releases</a>
-            <a href="#" data-repo-link>Source code</a>
-          </nav>
-        </div>
+        <p class="foot-line"><img src="./assets/zenari-mark.svg" alt="" /> Zenari. A calm desk for every AI you use. Free, open source, Apache-2.0, built on the MusePrime project.</p>
+        <nav>
+          <a href="#inside">Inside the app</a>
+          <a href="./guide.html">Guide</a>
+          <a href="#download">Download</a>
+          <a href="#" data-repo-link>GitHub</a>
+        </nav>
       </div>
+      <div class="wrap foot-year">© <span id="year"></span> Zenari</div>
     </footer>
 
     <script src="./app.js"></script>

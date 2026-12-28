@@ -1,4 +1,4 @@
-/* Zenari site scripts: theme, word reveal, scroll reveal, release links, live version. */
+/* Zenari site scripts: theme, scroll reveal, release links, live version. */
 const RELEASES_BASE = "https://github.com/osman-ad/zenari";
 
 (function () {
@@ -32,36 +32,6 @@ const RELEASES_BASE = "https://github.com/osman-ad/zenari";
       .then(d => { if (d && d.tag_name) ver.textContent = d.tag_name; })
       .catch(() => {});
   }
-
-  /* split the hero headline into words for a staggered entrance */
-  document.querySelectorAll("h1.split").forEach(h => {
-    const frag = document.createDocumentFragment();
-    Array.from(h.childNodes).forEach(node => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        node.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-          const s = document.createElement("span");
-          s.className = "w"; s.textContent = part;
-          frag.appendChild(s);
-        });
-      } else if (node.nodeName === "BR") {
-        frag.appendChild(node.cloneNode(false));
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        node.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-          const s = document.createElement("span");
-          s.className = "w emw"; s.textContent = part;
-          frag.appendChild(s);
-        });
-      }
-    });
-    h.textContent = "";
-    h.appendChild(frag);
-    h.querySelectorAll(".w").forEach((w, i) => { w.style.transitionDelay = (0.05 + i * 0.055).toFixed(3) + "s"; });
-    requestAnimationFrame(() => h.classList.add("in"));
-  });
 
   /* verification escape hatch: ?static shows every reveal immediately */
   if (new URLSearchParams(location.search).has("static")) {
