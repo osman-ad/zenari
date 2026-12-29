@@ -285,3 +285,55 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ======= Humanized Hub: shortcuts as pills, quiet status line ======= */
+.ph-actions-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ph-variant-desktop .ph-actions-grid {
+  grid-template-columns: none;
+}
+.ph-action-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.ph-action-tile:hover {
+  transform: none;
+}
+.ph-action-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+.ph-action-icon svg {
+  width: 13px;
+  height: 13px;
+}
+.ph-status-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 2px;
+  border-top: 1px solid var(--ph-border);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--ph-text-dim, var(--ph-text-muted, inherit));
+}
+.ph-status-sep { opacity: 0.45; }
+.ph-status-lock {
+  border: none;
+  background: transparent;
+  color: var(--ph-accent, #8fe0c3);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.ph-status-lock:hover { text-decoration: underline; }

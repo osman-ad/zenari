@@ -431,16 +431,16 @@ function countConnectedAccounts(state: ManagerSnapshot): number {
   return state.accounts.filter((a) => a.authState === "authenticated").length;
 }
 
-function countActivePlatforms(state: ManagerSnapshot): number {
-  const ids = new Set<string>();
-  for (const acc of state.accounts) {
-    ids.add(acc.providerId);
-  }
-  return ids.size;
-}
-
 function formatCategoryLabel(cat: Exclude<PrimeCategory, "all">): string {
   return cat.charAt(0).toUpperCase() + cat.slice(1);
+}
+
+function phGreeting(): string {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return "Good morning";
+  if (h >= 12 && h < 17) return "Good afternoon";
+  if (h >= 17 && h < 23) return "Good evening";
+  return "Up late?";
 }
 
 function renderHubAccountCard(
@@ -502,7 +502,6 @@ export function renderPrimeHomeView(
   const providerMap = new Map(state.providers.map((p) => [p.id, p]));
   const totalAccounts = state.accounts.length;
   const connected = countConnectedAccounts(state);
-  const platforms = countActivePlatforms(state);
   const pinEnabled = isPrivacyPinEnabled();
 
   const filteredAccounts = state.accounts.filter((acc) => {
@@ -529,7 +528,7 @@ export function renderPrimeHomeView(
             <img src="/zenari-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
               <div class="ph-app-title">Zenari</div>
-              <div class="ph-app-subtitle">All AI accounts, one workspace</div>
+              <div class="ph-app-subtitle">All your AI, one quiet place</div>
             </div>
           </div>
           <div class="ph-topbar-actions">
@@ -545,8 +544,8 @@ export function renderPrimeHomeView(
           <div class="ph-brand-lockup">
             <img src="/zenari-logo-rounded.png" alt="Zenari" class="ph-app-mark" draggable="false" />
             <div>
-              <h1 class="ph-desktop-title">Prime Workspace</h1>
-              <p class="ph-desktop-sub">Unlimited isolated AI accounts · Muse, ChatGPT, Gemini, Claude, DeepSeek, Grok &amp; Manus</p>
+              <h1 class="ph-desktop-title">${phGreeting()}</h1>
+              <p class="ph-desktop-sub">All your AI in one quiet place — every account keeps its own private session.</p>
             </div>
           </div>
           <div class="ph-topbar-actions">
@@ -564,31 +563,22 @@ export function renderPrimeHomeView(
         <section class="ph-hero-card">
           <div class="ph-hero-head">
             <div>
-              <div class="ph-hero-title">Your AI Workspace</div>
-              <div class="ph-hero-sub">Tap any account to jump straight into its isolated session.</div>
+              <div class="ph-hero-title">${totalAccounts > 0 ? "Your desk" : "Let's set up your first AI"}</div>
+              <div class="ph-hero-sub">${totalAccounts > 0 ? "Pick an account and pick up right where you left off." : "Add an account below — it takes a minute, and everything stays on this device."}</div>
             </div>
             <button class="ph-hero-add-btn" data-ph-action="toggle-quick-add" type="button">
               ${ICON_PH_PLUS}<span>Add AI</span>
             </button>
           </div>
-          <div class="ph-metrics-grid">
-            <div class="ph-metric">
-              <div class="ph-metric-val">${totalAccounts}<span class="ph-metric-inf">/∞</span></div>
-              <div class="ph-metric-label">Accounts</div>
-            </div>
-            <div class="ph-metric">
-              <div class="ph-metric-val is-ok">${connected}</div>
-              <div class="ph-metric-label">Connected</div>
-            </div>
-            <div class="ph-metric">
-              <div class="ph-metric-val">${platforms}</div>
-              <div class="ph-metric-label">Platforms</div>
-            </div>
-            <button class="ph-metric ph-metric-btn" data-ph-action="lock" type="button">
-              <div class="ph-metric-val ${pinEnabled ? "is-ok" : ""}">${pinEnabled ? "On" : "Off"}</div>
-              <div class="ph-metric-label">PIN Lock</div>
-            </button>
+                    ${totalAccounts > 0 ? `
+          <div class="ph-status-line">
+            <span>${totalAccounts} account${totalAccounts === 1 ? "" : "s"}</span>
+            <span class="ph-status-sep">·</span>
+            <span>${connected} connected</span>
+            <span class="ph-status-sep">·</span>
+            <button class="ph-status-lock" data-ph-action="lock" type="button">${pinEnabled ? "Lock is on" : "Lock is off"}</button>
           </div>
+        ` : ""}
         </section>
 
         ${
@@ -596,8 +586,8 @@ export function renderPrimeHomeView(
             ? `
           <section class="ph-quickadd-drawer">
             <div class="ph-section-head">
-              <span class="ph-section-title">Choose an AI platform to launch or add</span>
-              <button class="ph-link-btn" data-ph-action="custom-site" type="button">+ Custom URL</button>
+              <span class="ph-section-title">Which AI should we open?</span>
+              <button class="ph-link-btn" data-ph-action="custom-site" type="button">+ Your own link</button>
             </div>
             <div class="ph-preset-grid">
               ${PRIME_AI_PRESETS.map((p) => {
@@ -620,7 +610,7 @@ export function renderPrimeHomeView(
 
         <section class="ph-section">
           <div class="ph-section-head">
-            <span class="ph-section-title">Quick Actions</span>
+            <span class="ph-section-title">Shortcuts</span>
             <button class="ph-link-btn" data-ph-action="goto-accounts" type="button">Manage all →</button>
           </div>
           <div class="ph-actions-grid">
@@ -665,8 +655,8 @@ export function renderPrimeHomeView(
 
         <section class="ph-section">
           <div class="ph-section-head">
-            <span class="ph-section-title">AI Platforms</span>
-            <button class="ph-link-btn" data-ph-action="custom-site" type="button">+ Custom Site</button>
+            <span class="ph-section-title">Pick an AI</span>
+            <button class="ph-link-btn" data-ph-action="custom-site" type="button">+ Add your own</button>
           </div>
           <div class="ph-platforms-strip">
             ${PRIME_AI_PRESETS.map((p) => {
@@ -684,7 +674,7 @@ export function renderPrimeHomeView(
 
         <section class="ph-section">
           <div class="ph-section-head">
-            <span class="ph-section-title">Your Accounts (${filteredAccounts.length})</span>
+            <span class="ph-section-title">Your accounts · ${filteredAccounts.length}</span>
             <button class="ph-pill-cta" data-ph-action="add-account" type="button">${ICON_PH_PLUS}<span>Add Account</span></button>
           </div>
           ${renderCategoryFilterBar(state, activeHomeCategory, "home")}
@@ -692,11 +682,11 @@ export function renderPrimeHomeView(
             filteredAccounts.length === 0
               ? `
             <div class="ph-empty-card">
-              <div class="ph-empty-title">${activeHomeCategory === "all" ? "No AI accounts yet" : `No accounts in ${formatCategoryLabel(activeHomeCategory)}`}</div>
-              <div class="ph-empty-sub">${activeHomeCategory === "all" ? "Tap any AI platform above or click Add Account to create your first isolated workspace." : "Tap any account's tag pill to move it into this category, or switch back to All."}</div>
+              <div class="ph-empty-title">${activeHomeCategory === "all" ? "Nothing here yet" : `Nothing filed under ${formatCategoryLabel(activeHomeCategory)} yet`}</div>
+              <div class="ph-empty-sub">${activeHomeCategory === "all" ? "Add your first AI below — it gets its own private session on this device." : "Tag an account from its card to file it here, or switch back to All."}</div>
               <div class="ph-empty-actions">
-                ${activeHomeCategory !== "all" ? `<button class="ph-btn ph-btn-ghost" data-ph-cat-scope="home" data-ph-cat="all" type="button">Show All</button>` : ""}
-                <button class="ph-btn ph-btn-primary" data-ph-action="add-account" type="button">${ICON_PH_PLUS}<span>Add AI Account</span></button>
+                ${activeHomeCategory !== "all" ? `<button class="ph-btn ph-btn-ghost" data-ph-cat-scope="home" data-ph-cat="all" type="button">Show all</button>` : ""}
+                <button class="ph-btn ph-btn-primary" data-ph-action="add-account" type="button">${ICON_PH_PLUS}<span>${activeHomeCategory === "all" ? "Add your first AI" : "Add account"}</span></button>
               </div>
             </div>
           `
