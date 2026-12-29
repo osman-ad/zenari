@@ -1580,6 +1580,145 @@ pub async fn fetch_special_thanks(force: bool) -> Result<SpecialThanksInfo, Stri
   Ok(info)
 }
 
+
+/// Path of the "install on next launch" marker file in the updates cache dir.
+#[cfg(windows)]
+fn pending_update_marker_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+  use tauri::Manager;
+  let cache_root = app
+    .path()
+    .app_cache_dir()
+    .map_err(|e| format!("获取缓存目录失败: {e}"))?;
+  let dir = cache_root.join("updates");
+  std::fs::create_dir_all(&dir).map_err(|e| format!("创建更新目录失败: {e}"))?;
+  Ok(dir.join("pending-update.json"))
+}
+
+#[cfg(windows)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+struct PendingUpdateMarker {
+  version: String,
+  path: String,
+}
+
+/// Stage a downloaded update so it installs on the NEXT launch instead of
+/// interrupting the current session. Windows only for now.
+#[cfg(windows)]
+pub async fn stage_update_for_next_launch(
+  app: &AppHandle,
+  req: InstallUpdateRequest,
+) -> Result<InstallUpdateOutcome, String> {
+  let validated_url = validate_download_url(&req.download_url)?;
+  let _guard = UpdateLockGuard::try_acquire()?;
+  let current_version = app.package_info().version.to_string();
+  let user_agent = format!("Zenari/{current_version}");
+  let fallback_name = default_filename_for_platform(&req.version, validated_url.as_str());
+  let filename = sanitize_filename(req.filename.as_deref(), &fallback_name);
+
+  let (dest_path, downloaded) = match download_to_updates_cache(
+    app,
+    validated_url.as_str(),
+    req.sha256.as_deref(),
+    &filename,
+    &user_agent,
+  )
+  .await
+  {
+    Ok(pair) => pair,
+    Err(err) => {
+      emit_progress(app, "error", 0, None, None, &err);
+      return Err(err);
+    }
+  };
+
+  let marker = PendingUpdateMarker {
+    version: req.version.clone(),
+    path: dest_path.to_string_lossy().to_string(),
+  };
+  let marker_path = pending_update_marker_path(app)?;
+  std::fs::write(
+    &marker_path,
+    serde_json::to_string(&marker).unwrap_or_else(|_| "{}".to_string()),
+  )
+  .map_err(|e| format!("写入更新标记失败: {e}"))?;
+
+  let msg = format!(
+    "Update {} downloaded ({}). It will install on next launch, so this session stays untouched.",
+    marker.version,
+    format_bytes_human(downloaded)
+  );
+  emit_progress(app, "ready", downloaded, Some(downloaded), Some(100), &msg);
+  Ok(InstallUpdateOutcome {
+    status: "staged_for_next_launch".to_string(),
+    message: msg,
+  })
+}
+
+#[cfg(windows)]
+fn format_bytes_human(n: u64) -> String {
+  if n >= 1024 * 1024 {
+    format!("{:.1} MB", n as f64 / (1024.0 * 1024.0))
+  } else if n >= 1024 {
+    format!("{:.0} KB", n as f64 / 1024.0)
+  } else {
+    format!("{n} B")
+  }
+}
+
+/// Launch the staged installer at startup, if one is waiting. Runs the
+/// installer and exits the app; the installer replaces it and restarts.
+#[cfg(windows)]
+pub fn consume_pending_update(app: &AppHandle) {
+  let marker_path = match pending_update_marker_path(app) {
+    Ok(p) => p,
+    Err(_) => return,
+  };
+  let Ok(raw) = std::fs::read_to_string(&marker_path) else {
+    return;
+  };
+  let Ok(marker) = serde_json::from_str::<PendingUpdateMarker>(&raw) else {
+    let _ = std::fs::remove_file(&marker_path);
+    return;
+  };
+  let staged = std::path::PathBuf::from(&marker.path);
+  if !staged.is_file() {
+    let _ = std::fs::remove_file(&marker_path);
+    return;
+  }
+  let lower = staged
+    .file_name()
+    .and_then(|n| n.to_str())
+    .unwrap_or("")
+    .to_ascii_lowercase();
+  let spawn_result = if lower.ends_with(".msi") {
+    std::process::Command::new("msiexec")
+      .arg("/i")
+      .arg(&staged)
+      .arg("/qb")
+      .spawn()
+  } else if lower.ends_with(".exe") {
+    std::process::Command::new(&staged)
+      .args(["/P", "/UPDATE", "/R"])
+      .spawn()
+  } else {
+    let _ = std::fs::remove_file(&marker_path);
+    return;
+  };
+  if spawn_result.is_err() {
+    // Installer could not start; keep the marker so the next launch retries.
+    return;
+  }
+  let _ = std::fs::remove_file(&marker_path);
+  let app_clone = app.clone();
+  tauri::async_runtime::spawn(async move {
+    tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+    app_clone.exit(0);
+  });
+}
+
+#[cfg(not(windows))]
+pub fn consume_pending_update(_app: &AppHandle) {}
+
 #[cfg(test)]
 mod tests {
   use super::*;

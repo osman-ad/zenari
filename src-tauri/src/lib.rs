@@ -3349,6 +3349,14 @@ async fn download_and_install_update(
 }
 
 #[tauri::command]
+async fn stage_update_for_next_launch(
+  app: AppHandle,
+  request: InstallUpdateRequest,
+) -> Result<InstallUpdateOutcome, String> {
+  updater::stage_update_for_next_launch(&app, request).await
+}
+
+#[tauri::command]
 async fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
   updater::open_external_url(&app, &url).await
 }
@@ -3546,6 +3554,17 @@ pub fn run() {
 
   builder
     .setup(|app| {
+      // Install-on-next-launch: if a staged Windows installer is waiting from the
+      // previous session, run it now and let it replace the app.
+      #[cfg(windows)]
+      {
+        let app_handle = app.handle().clone();
+        tauri::async_runtime::spawn(async move {
+          tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+          updater::consume_pending_update(&app_handle);
+        });
+      }
+
       let app_data_dir = app.path().app_data_dir()?;
       let session_mgr = Arc::new(SessionManager::new(app_data_dir));
       app.manage(Arc::clone(&session_mgr));
@@ -4001,6 +4020,7 @@ pub fn run() {
       reset_site_adapter_overrides,
       check_for_updates,
       download_and_install_update,
+      stage_update_for_next_launch,
       get_community_qr,
       get_special_thanks,
       window_control,
