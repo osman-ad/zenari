@@ -7724,6 +7724,41 @@ async function runDownloadAndInstall(): Promise<void> {
   }
 }
 
+async function runStageForNextLaunch(): Promise<void> {
+  const res = updateState.result;
+  if (!res?.downloadUrl || updateState.checking || updateState.installing) return;
+  updateState.installing = true;
+  updateState.error = null;
+  updateState.outcomeStatus = null;
+  updateState.outcomeMessage = null;
+  lastRenderedUpdateStage = "downloading";
+  updateState.progress = {
+    stage: "downloading",
+    downloaded: 0,
+    total: res.size,
+    percent: 0,
+    message: t("正在准备下载..."),
+  };
+  rerenderPreservingScroll();
+  try {
+    const outcome = await invoke<InstallUpdateOutcome>("stage_update_for_next_launch", {
+      request: {
+        version: res.latestVersion,
+        downloadUrl: res.downloadUrl,
+        sha256: res.sha256,
+        filename: res.filename,
+      },
+    });
+    updateState.outcomeStatus = outcome.status;
+    updateState.outcomeMessage = outcome.message;
+  } catch (err) {
+    updateState.error = String(err);
+  } finally {
+    updateState.installing = false;
+    rerenderPreservingScroll();
+  }
+}
+
 function isModalCloseBlocked(m: ModalMode): boolean {
   if (m.kind === "none") return false;
   if (m.kind === "update") return updateState.installing;
@@ -8037,6 +8072,12 @@ function renderUpdateModal(): string {
     }
   }
 
+  const isWindows = snapshot?.platform === "windows";
+  const canStage = isWindows && hasUpdate && Boolean(res?.downloadUrl);
+  if (canStage && !updateState.outcomeMessage && !updateState.error) {
+    bodyHtml += `<div class="modal-desc update-stage-hint">${tHtml("Your work stays untouched. The update downloads now and finishes installing the next time you open Zenari.")}</div>`;
+  }
+
   const prog = updateState.progress;
   const showProgress =
     prog &&
@@ -8074,15 +8115,25 @@ function renderUpdateModal(): string {
     updateState.installing ||
     updateState.outcomeStatus === "restarting";
   const primaryBtn = canInstall
-    ? `<button id="update-install-btn" class="btn primary" type="button" ${disablePrimary ? "disabled" : ""}>${
-        updateState.installing
-          ? t("更新中...")
-          : updateState.outcomeStatus === "needs_permission"
-            ? t("已授权，继续安装")
-            : snapshot?.platform === "ios"
-              ? t("前往下载 IPA")
-              : t("立即下载并更新")
-      }</button>`
+    ? (canStage
+        ? `<button id="update-stage-btn" class="btn primary" type="button" ${disablePrimary ? "disabled" : ""}>${
+            updateState.installing
+              ? t("Preparing your update...")
+              : updateState.outcomeStatus === "staged_for_next_launch"
+                ? t("Ready for next launch")
+                : t("Update on next launch")
+          }</button><button id="update-install-btn" class="btn" type="button" ${disablePrimary ? "disabled" : ""}>${
+            updateState.installing ? t("更新中...") : t("立即下载并更新")
+          }</button>`
+        : `<button id="update-install-btn" class="btn primary" type="button" ${disablePrimary ? "disabled" : ""}>${
+            updateState.installing
+              ? t("更新中...")
+              : updateState.outcomeStatus === "needs_permission"
+                ? t("已授权，继续安装")
+                : snapshot?.platform === "ios"
+                  ? t("前往下载 IPA")
+                  : t("立即下载并更新")
+          }</button>`)
     : `<button id="update-recheck-btn" class="btn primary" type="button" ${disablePrimary ? "disabled" : ""}>${
         updateState.checking ? t("检查中...") : t("重新检查")
       }</button>`;
@@ -23572,6 +23623,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector("#update-install-btn")?.addEventListener("click", async () => {
     await runDownloadAndInstall();
+  });
+
+  document.querySelector("#update-stage-btn")?.addEventListener("click", async () => {
+    await runStageForNextLaunch();
   });
 
   document.querySelector("#update-open-page-btn")?.addEventListener("click", async () => {

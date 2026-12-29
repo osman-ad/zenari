@@ -361,3 +361,13 @@ body {
   line-height: 1.5;
   color: var(--ph-text-dim, var(--ph-text-muted, inherit));
 }
+
+/* Update center: staged next-launch hint (calm desk) */
+.update-stage-hint {
+  margin: 2px 0 4px;
+  color: var(--zenari-text-muted, rgba(140, 154, 148, 0.92));
+  font-size: 12.5px;
+  line-height: 1.55;
+  border-left: 2px solid var(--zenari-accent-mint, #8fe0c3);
+  padding-left: 9px;
+}
