@@ -74,7 +74,6 @@ fn now_ms() -> u64 {
     .unwrap_or(0)
 }
 
-#[tauri::command]
 pub async fn password_vault_list(app: AppHandle) -> Result<Vec<PasswordVaultEntry>, String> {
   let path = vault_path(&app)?;
   let vault = load_vault(&path);
@@ -83,7 +82,6 @@ pub async fn password_vault_list(app: AppHandle) -> Result<Vec<PasswordVaultEntr
   Ok(entries)
 }
 
-#[tauri::command]
 pub async fn password_vault_save(
   app: AppHandle,
   mut entry: PasswordVaultEntry,
@@ -114,7 +112,6 @@ pub async fn password_vault_save(
   Ok(entry)
 }
 
-#[tauri::command]
 pub async fn password_vault_delete(app: AppHandle, id: String) -> Result<(), String> {
   let path = vault_path(&app)?;
   let mut vault = load_vault(&path);
