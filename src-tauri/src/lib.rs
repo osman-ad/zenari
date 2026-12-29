@@ -1859,7 +1859,6 @@ async fn delete_note(
 }
 
 #[tauri::command]
-#[tauri::command]
 async fn set_agent_master_permission(
   app: AppHandle,
   mgr: State<'_, Arc<SessionManager>>,
