@@ -259,7 +259,7 @@ fn default_filename_for_platform(version: &str, url: &str) -> String {
   let ver = clean_version(version);
   match crate::platform::current_platform_name() {
     "macos" => format!("Zenari_{ver}_macos.app.tar.gz"),
-    "windows" => format!("Zenari_{ver}_x64.msi"),
+    "windows" => format!("Zenari_{ver}_x64-setup.exe"),
     "android" => format!("Zenari_{ver}_android.apk"),
     "ios" => format!("Zenari_{ver}_ios.ipa"),
     _ => format!("Zenari_{ver}.bin"),
@@ -278,16 +278,16 @@ fn select_github_asset<'a>(assets: &'a [GithubAsset], platform: &str) -> Option<
       }),
     "windows" => assets
       .iter()
-      .find(|a| a.name.to_ascii_lowercase().ends_with(".msi"))
-      .or_else(|| {
-        assets
-          .iter()
-          .find(|a| a.name.to_ascii_lowercase().ends_with("-setup.exe"))
-      })
+      .find(|a| a.name.to_ascii_lowercase().ends_with("-setup.exe"))
       .or_else(|| {
         assets
           .iter()
           .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
+      })
+      .or_else(|| {
+        assets
+          .iter()
+          .find(|a| a.name.to_ascii_lowercase().ends_with(".msi"))
       }),
     "android" => assets
       .iter()

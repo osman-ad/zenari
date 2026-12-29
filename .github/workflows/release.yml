@@ -322,7 +322,7 @@ jobs:
                   "size": p.stat().st_size,
               }
 
-          msi_name = f"Zenari_{ver}_x64.msi"
+          exe_name = f"Zenari_{ver}_x64-setup.exe"
           apk_name = f"Zenari_{ver}_android.apk"
           manifest = {
               "version": ver,
@@ -330,7 +330,7 @@ jobs:
               "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               "release_page_url": f"https://github.com/{repo}/releases/tag/{tag}",
               "platforms": {
-                  "windows": asset_info(msi_name),
+                  "windows": asset_info(exe_name),
                   "android": asset_info(apk_name),
               },
           }
