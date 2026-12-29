@@ -1859,6 +1859,16 @@ async fn delete_note(
 }
 
 #[tauri::command]
+#[tauri::command]
+async fn set_agent_master_permission(
+  app: AppHandle,
+  mgr: State<'_, Arc<SessionManager>>,
+  enabled: bool,
+) -> Result<ManagerSnapshot, String> {
+  mgr.set_agent_master_permission(&app, enabled).await
+}
+
+#[tauri::command]
 async fn set_ai_note_access(
   app: AppHandle,
   mgr: State<'_, Arc<SessionManager>>,
@@ -3942,6 +3952,7 @@ pub fn run() {
       upsert_note,
       delete_note,
       export_note_markdown,
+      set_agent_master_permission,
       set_ai_note_access,
       resolve_ai_note_action,
       undo_ai_note_action,

@@ -256,6 +256,34 @@ impl SessionManager {
     Ok(snap)
   }
 
+  pub async fn set_agent_master_permission(
+    &self,
+    app: &AppHandle,
+    enabled: bool,
+  ) -> Result<ManagerSnapshot, String> {
+    let snap = {
+      let mut locked = self.inner.lock().await;
+      if locked.store.settings.agent_master_permission != enabled {
+        locked.store.settings.agent_master_permission = enabled;
+        locked.persist_metadata()?;
+        self.mark_store_dirty();
+      }
+      Self::snapshot_from_locked(&locked)
+    };
+    self.emit_snapshot(app, &snap);
+    Ok(snap)
+  }
+
+  pub async fn agent_master_permission(&self) -> bool {
+    self
+      .inner
+      .lock()
+      .await
+      .store
+      .settings
+      .agent_master_permission
+  }
+
   pub(super) fn find_message_mut_locked<'a>(
     store: &'a mut AccountsStoreFile,
     scope: &str,
@@ -1148,7 +1176,7 @@ impl SessionManager {
       return None;
     }
     #[allow(unused_variables)]
-    let (cu_settings, remote_hosts, webdav_cfg, app_data_dir, local_dev_id) = {
+    let (cu_settings, remote_hosts, webdav_cfg, app_data_dir, local_dev_id, agent_master) = {
       let locked = self.inner.lock().await;
       (
         locked.store.settings.computer_use.clone(),
@@ -1156,6 +1184,7 @@ impl SessionManager {
         locked.store.settings.webdav.clone(),
         locked.app_data_dir.clone(),
         locked.store.settings.webdav.sync_device_id.clone(),
+        locked.store.settings.agent_master_permission,
       )
     };
     let local_enabled = cfg!(desktop) && cu_settings.enabled;
@@ -1222,6 +1251,12 @@ impl SessionManager {
         break;
       };
 
+      if !agent_master {
+        result_blocks
+          .push("[Agent permission is off: allow AI agents in Settings first]".to_string());
+        aborted = true;
+        break;
+      }
       let risk = classify_tool_risk(&act.tool, &act.args);
       let summary = summarize_tool_call(&act.tool, &act.args);
       let (allow_gui, allow_high_risk) = get_chat_desktop_session_allows(chat_key);
@@ -1839,7 +1874,7 @@ impl SessionManager {
     } else if is_emergency_stopped() {
       (false, "本机".to_string(), "已触发急停，桌面控制任务已中止".to_string())
     } else {
-      let (cu_settings, remote_hosts, webdav_cfg, local_dev_id, caller_name) = {
+      let (cu_settings, remote_hosts, webdav_cfg, local_dev_id, caller_name, agent_master) = {
         let locked = self.inner.lock().await;
         let caller = Self::resolve_member_alias_locked(&locked, &key)
           .unwrap_or_else(|| "网页助手".to_string());
@@ -1849,10 +1884,17 @@ impl SessionManager {
           locked.store.settings.webdav.clone(),
           locked.store.settings.webdav.sync_device_id.clone(),
           caller,
+          locked.store.settings.agent_master_permission,
         )
       };
 
-      if !cu_settings.enabled && remote_hosts.is_empty() {
+      if !agent_master {
+        (
+          false,
+          "\u{672c}\u{673a}".to_string(),
+          "Agent permission is off. Allow AI agents in Settings first.".to_string(),
+        )
+      } else if !cu_settings.enabled && remote_hosts.is_empty() {
         (
           false,
           "本机".to_string(),

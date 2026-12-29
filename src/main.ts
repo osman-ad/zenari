@@ -5559,6 +5559,13 @@ function renderDesktopNotesTab(state: ManagerSnapshot, query: string): string {
         </div>
         <button id="notes-new-btn" class="wx-pill-btn primary" type="button">${tHtml("+ 新建笔记")}</button>
       </div>
+      <label class="ai-note-toggle-row ${state.settings.agentMasterPermission ? "is-on" : ""}">
+        <span>
+          <b>Agent access</b>
+          <small>${state.settings.agentMasterPermission ? "On: AI agents may use your accounts, computer and tools." : "Locked: agents can\u2019t touch your accounts or computer until you allow it."}</small>
+        </span>
+        <input type="checkbox" class="setting-checkbox" data-agent-master-toggle="1" ${state.settings.agentMasterPermission ? "checked" : ""} />
+      </label>
       <label class="ai-note-toggle-row ${state.settings.aiNoteAccessEnabled ? "is-on" : ""}">
         <span class="ai-note-toggle-text">
           <strong>${tHtml("允许 AI 读写笔记本")}</strong>
@@ -11371,7 +11378,14 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="modal-title">${tHtml("全局笔记本 ({0})", notes.length)}</div>
             <button id="notes-new-btn" class="btn primary" type="button">${tHtml("+ 新建")}</button>
           </div>
-          <label class="ai-note-toggle-row ${state.settings.aiNoteAccessEnabled ? "is-on" : ""}">
+          <label class="ai-note-toggle-row ${state.settings.agentMasterPermission ? "is-on" : ""}">
+        <span>
+          <b>Agent access</b>
+          <small>${state.settings.agentMasterPermission ? "On: AI agents may use your accounts, computer and tools." : "Locked: agents can\u2019t touch your accounts or computer until you allow it."}</small>
+        </span>
+        <input type="checkbox" class="setting-checkbox" data-agent-master-toggle="1" ${state.settings.agentMasterPermission ? "checked" : ""} />
+      </label>
+      <label class="ai-note-toggle-row ${state.settings.aiNoteAccessEnabled ? "is-on" : ""}">
             <span class="ai-note-toggle-text">
               <strong>${tHtml("允许 AI 读写笔记本")}</strong>
               <small>${state.settings.aiNoteAccessEnabled ? tHtml("单聊与群聊 AI 可读取、新建或追加") : tHtml("关闭状态：AI 不会读取或修改笔记")}</small>
@@ -27065,6 +27079,22 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         render();
       }
     }
+  });
+  document.querySelectorAll<HTMLInputElement>("[data-agent-master-toggle]").forEach((cb) => {
+    cb.addEventListener("change", async () => {
+      const enabled = cb.checked;
+      try {
+        snapshot = await invoke<ManagerSnapshot>("set_agent_master_permission", { enabled });
+        snapshot.notice = enabled ? t("Agents allowed") : t("Agent access locked");
+        rerenderPreservingScroll();
+      } catch (err) {
+        cb.checked = !enabled;
+        if (snapshot) {
+          snapshot.notice = String(err);
+          rerenderPreservingScroll();
+        }
+      }
+    });
   });
   document.querySelectorAll<HTMLInputElement>("[data-ai-note-access-toggle]").forEach((cb) => {
     cb.addEventListener("change", async () => {

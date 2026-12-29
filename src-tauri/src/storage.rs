@@ -751,6 +751,8 @@ pub struct AppSettings {
   pub download_directory: Option<PathBuf>,
   #[serde(default)]
   pub auto_approve: bool,
+  #[serde(default = "default_true")]
+  pub agent_master_permission: bool,
   #[serde(default)]
   pub isolate_same_proxy_keep_alive: bool,
   #[serde(default = "default_max_warm_desktop_views")]
@@ -815,6 +817,7 @@ impl Default for AppSettings {
       ui_zoom_percent: default_ui_zoom_percent(),
       download_directory: None,
       auto_approve: false,
+      agent_master_permission: true,
       isolate_same_proxy_keep_alive: false,
       max_warm_desktop_views: default_max_warm_desktop_views(),
       idle_reclaim_mins: default_idle_reclaim_mins(),
