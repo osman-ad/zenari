@@ -371,3 +371,10 @@ body {
   border-left: 2px solid var(--zenari-accent-mint, #8fe0c3);
   padding-left: 9px;
 }
+
+/* Update center: topbar chip reflects the staged next-launch state (calm desk) */
+.lg-topbar-chip.update-staged-chip {
+  color: var(--zenari-accent-mint, #8fe0c3);
+  border-color: rgba(143, 224, 195, 0.45);
+  background: rgba(143, 224, 195, 0.08);
+}

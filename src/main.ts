@@ -4736,7 +4736,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理Zenari账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
         })()}
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
-        ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active" title="${tHtml("发现新版本")}" type="button">${tHtml("更新")}</button>` : ""}
+        ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active${updateState.outcomeStatus === "staged_for_next_launch" ? " update-staged-chip" : ""}" title="${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Update downloaded, installs next launch" : "发现新版本")}" type="button">${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Ready for next launch" : "更新")}</button>` : ""}
         ${winControls}
       </div>
     </header>
