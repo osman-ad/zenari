@@ -12,6 +12,7 @@ mod im_channel;
 mod mcp_bridge;
 mod note_agent;
 mod observability;
+mod password_vault;
 mod platform;
 mod protocol_client;
 mod protocol_cue;
@@ -3357,6 +3358,26 @@ async fn stage_update_for_next_launch(
 }
 
 #[tauri::command]
+async fn password_vault_list(
+  app: AppHandle,
+) -> Result<Vec<password_vault::PasswordVaultEntry>, String> {
+  password_vault::password_vault_list(app).await
+}
+
+#[tauri::command]
+async fn password_vault_save(
+  app: AppHandle,
+  entry: password_vault::PasswordVaultEntry,
+) -> Result<password_vault::PasswordVaultEntry, String> {
+  password_vault::password_vault_save(app, entry).await
+}
+
+#[tauri::command]
+async fn password_vault_delete(app: AppHandle, id: String) -> Result<(), String> {
+  password_vault::password_vault_delete(app, id).await
+}
+
+#[tauri::command]
 async fn open_external_url(app: AppHandle, url: String) -> Result<(), String> {
   updater::open_external_url(&app, &url).await
 }
@@ -4021,6 +4042,9 @@ pub fn run() {
       check_for_updates,
       download_and_install_update,
       stage_update_for_next_launch,
+      password_vault_list,
+      password_vault_save,
+      password_vault_delete,
       get_community_qr,
       get_special_thanks,
       window_control,
