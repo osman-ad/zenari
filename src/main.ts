@@ -10321,12 +10321,21 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         `
         : "";
 
+    const brainLockBannerHtml =
+      !state.settings.agentMasterPermission
+        ? `<div class="agent-lock-banner" role="status">
+             <span class="agent-lock-banner-title">Agents are locked</span>
+             <span class="agent-lock-banner-copy">Your AI agents can\u2019t touch your accounts or the computer until you allow it. Turn on Agent access in Settings, and they\u2019ll be ready here.</span>
+           </div>`
+        : "";
+
     const modelTabHtml = `
       ${
         !isDesktop
           ? `<div class="brain-mobile-note">${tHtml("本机内置大脑仅在当前设备生效，不会覆盖电脑端大脑（如 Magpie）；远程控电脑请直接点击消息列表中的 💻 电脑 Agent。")}</div>${mobilePickHtml}`
           : ""
       }
+      ${brainLockBannerHtml}
       ${brainAccountsPickerHtml}
       <div class="setting-field-head" style="margin-top:6px;">
         <span class="modal-desc">${tHtml("或自定义 OpenAI 兼容 API（可选，支持原生视觉控电脑）")}</span>

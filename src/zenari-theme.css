@@ -337,3 +337,27 @@ body {
   padding: 0;
 }
 .ph-status-lock:hover { text-decoration: underline; }
+
+/* Agent lock banner: calm humanized notice when the master Agent access switch is off */
+.agent-lock-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  margin: 2px 0 10px;
+  border: 1px solid color-mix(in srgb, var(--ph-border, #2a2f2c) 80%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ph-accent, #8fe0c3) 6%, transparent);
+}
+.agent-lock-banner-title {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ph-accent, #8fe0c3);
+}
+.agent-lock-banner-copy {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ph-text-dim, var(--ph-text-muted, inherit));
+}
