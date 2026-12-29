@@ -1654,6 +1654,18 @@ pub async fn stage_update_for_next_launch(
   })
 }
 
+/// On platforms without the staged installer flow yet, fall back cleanly.
+#[cfg(not(windows))]
+pub async fn stage_update_for_next_launch(
+  _app: &AppHandle,
+  _req: InstallUpdateRequest,
+) -> Result<InstallUpdateOutcome, String> {
+  Ok(InstallUpdateOutcome {
+    status: "not_supported".to_string(),
+    message: "Install-on-next-launch is not available on this platform yet. Use the normal install.".to_string(),
+  })
+}
+
 #[cfg(windows)]
 fn format_bytes_human(n: u64) -> String {
   if n >= 1024 * 1024 {
