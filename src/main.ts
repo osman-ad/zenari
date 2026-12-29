@@ -437,7 +437,7 @@ async function refreshProxyHealth(providerId: ProviderId): Promise<void> {
 
 const ICON_PROXY_STATUS = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M2.3 8h11.4"/><path d="M8 2a8.6 8.6 0 0 1 2.4 6A8.6 8.6 0 0 1 8 14a8.6 8.6 0 0 1-2.4-6A8.6 8.6 0 0 1 8 2z"/></svg>`;
 
-type SettingsTab = "general" | "appearance" | "automation" | "notifications" | "integrations" | "network";
+type SettingsTab = "general" | "appearance" | "automation" | "notifications" | "integrations" | "network" | "passwords";
 
 type ModalMode =
   | { kind: "none" }
@@ -8887,6 +8887,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       { id: "appearance", label: t("外观") },
       { id: "automation", label: t("智能与保活") },
       { id: "notifications", label: t("消息提醒") },
+      { id: "passwords" as const, label: t("Password manager") },
       ...(!isMobile ? [{ id: "integrations" as const, label: t("扩展与通道") }] : []),
       { id: "network" as const, label: t("网络与诊断") },
     ];
@@ -9190,6 +9191,102 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       </div>
     `;
 
+    const vaultListHtml = (() => {
+      if (vaultEntries === null) {
+        return `<div class="modal-hint">${tHtml("Loading…")}</div>`;
+      }
+      if (vaultLoadFailed) {
+        return `<div class="modal-hint">${tHtml("Could not load saved passwords. Reopen this tab to try again.")}</div>`;
+      }
+      if (vaultEntries.length === 0) {
+        return `<div class="vault-empty">${tHtml("Nothing here yet. Save a login once and it is one click away next time.")}</div>`;
+      }
+      return `<div class="vault-list">${vaultEntries
+        .map((entry) => {
+          const revealed = vaultRevealed.has(entry.id);
+          const linked = entry.providerId && entry.accountUuid
+            ? (() => {
+                const acc = state.accounts.find((a) => a.providerId === entry.providerId && a.uuid === entry.accountUuid);
+                return acc ? acc.alias || acc.uuid : entry.accountUuid || entry.providerId;
+              })()
+            : "";
+          const when = new Date(entry.updatedAtMs).toLocaleString();
+          return `
+          <div class="vault-entry-row">
+            <div class="vault-entry-main">
+              <div class="vault-entry-label">${escapeHtml(entry.label)}</div>
+              <div class="vault-entry-meta">
+                ${entry.username ? `<span>${escapeHtml(entry.username)}</span>` : ""}
+                ${linked ? `<span class="vault-chip">${escapeHtml(linked)}</span>` : ""}
+                <span>${escapeHtml(when)}</span>
+              </div>
+            </div>
+            <div class="vault-entry-actions">
+              ${entry.password ? `<button class="btn mini-test-btn" type="button" data-vault-reveal="${entry.id}" ${saving ? "disabled" : ""}>${revealed ? t("Hide") : t("Show")}</button>` : ""}
+              <button class="btn mini-test-btn" type="button" data-vault-edit="${entry.id}" ${saving ? "disabled" : ""}>${t("Edit")}</button>
+              <button class="btn mini-test-btn vault-danger" type="button" data-vault-delete="${entry.id}" ${saving ? "disabled" : ""}>${vaultDeleteArmed === entry.id ? t("Confirm") : t("Delete")}</button>
+            </div>
+            ${revealed && entry.password ? `<div class="vault-reveal-value">${escapeHtml(entry.password)}</div>` : ""}
+          </div>`;
+        })
+        .join("")}</div>`;
+    })();
+
+    const vaultEditorHtml = !vaultEditorOpen
+      ? ""
+      : (() => {
+          const editing = vaultEditingId ? (vaultEntries ?? []).find((entry) => entry.id === vaultEditingId) : undefined;
+          return `
+          <div class="vault-editor">
+            <div class="setting-row">
+              <span class="setting-label">${tHtml("Name")}</span>
+              <input id="vault-label-input" class="modal-input" type="text" value="${escapeHtml(editing?.label ?? "")}" placeholder="${escapeHtml(t("e.g. Work login"))}" ${saving ? "disabled" : ""} />
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">${tHtml("Username")}</span>
+              <input id="vault-username-input" class="modal-input" type="text" value="${escapeHtml(editing?.username ?? "")}" ${saving ? "disabled" : ""} />
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">${tHtml("Password")}</span>
+              <input id="vault-password-input" class="modal-input" type="password" value="${escapeHtml(editing?.password ?? "")}" autocomplete="off" ${saving ? "disabled" : ""} />
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">${tHtml("Note")}</span>
+              <input id="vault-note-input" class="modal-input" type="text" value="${escapeHtml(editing?.note ?? "")}" ${saving ? "disabled" : ""} />
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">${tHtml("Linked account")}</span>
+              <select id="vault-account-select" class="modal-input setting-select" ${saving ? "disabled" : ""}>
+                <option value="">${t("Not linked")}</option>
+                ${state.accounts
+                  .map(
+                    (acc) => `
+                  <option value="${escapeHtml(`${acc.providerId}::${acc.uuid}`)}" ${editing?.providerId === acc.providerId && editing?.accountUuid === acc.uuid ? "selected" : ""}>${escapeHtml(`${acc.alias || acc.uuid} (${acc.providerId})`)}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            ${vaultError ? `<div class="modal-hint vault-error">${escapeHtml(vaultError)}</div>` : ""}
+            <div class="vault-editor-actions">
+              <button id="vault-cancel-btn" class="btn" type="button" ${saving ? "disabled" : ""}>${t("Cancel")}</button>
+              <button id="vault-save-btn" class="btn primary" type="button" ${saving ? "disabled" : ""}>${saving ? t("保存中...") : t("Save entry")}</button>
+            </div>
+          </div>`;
+        })();
+
+    const passwordsTabHtml = `
+      <div class="setting-field">
+        <div class="setting-field-head">
+          <span class="modal-desc">${tHtml("Passwords kept on this device, tied to each account")}</span>
+          <button id="vault-add-entry-btn" class="btn mini-test-btn" type="button" ${saving || vaultEditorOpen ? "disabled" : ""}>${t("Add entry")}</button>
+        </div>
+        ${vaultListHtml}
+        ${vaultEditorHtml}
+        <div class="modal-hint">${tHtml("Saved in Zenari's own private folder on this computer, never synced.")}</div>
+      </div>
+    `;
+
+
     const integrationsTabHtml = !isMobile
       ? `
       <div class="setting-field bridge-settings-card">
@@ -9440,6 +9537,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         ? automationTabHtml
         : activeTab === "notifications"
         ? notificationsTabHtml
+        : activeTab === "passwords"
+        ? passwordsTabHtml
         : activeTab === "integrations" && !isMobile
         ? integrationsTabHtml
         : activeTab === "network"
@@ -17207,6 +17306,94 @@ function bindGroupMessageRegionEvents(
   });
 }
 
+type PasswordVaultEntry = {
+  id: string;
+  accountUuid?: string | null;
+  providerId?: string | null;
+  label: string;
+  username?: string | null;
+  password?: string | null;
+  note?: string | null;
+  updatedAtMs: number;
+};
+
+let vaultEntries: PasswordVaultEntry[] | null = null;
+let vaultLoadFailed = false;
+let vaultError = "";
+let vaultEditorOpen = false;
+let vaultEditingId: string | null = null;
+let vaultDeleteArmed: string | null = null;
+const vaultRevealed = new Set<string>();
+
+async function loadVaultEntries(force = false): Promise<void> {
+  if (vaultEntries !== null && !force) return;
+  try {
+    vaultEntries = await invoke<PasswordVaultEntry[]>("password_vault_list");
+    vaultLoadFailed = false;
+  } catch {
+    vaultLoadFailed = true;
+    if (vaultEntries === null) vaultEntries = [];
+  }
+  if (modal.kind === "settings" && modal.tab === "passwords") rerenderPreservingScroll();
+}
+
+async function saveVaultEntryFromForm(): Promise<void> {
+  if (modal.kind !== "settings" || modal.saving) return;
+  const labelEl = document.querySelector<HTMLInputElement>("#vault-label-input");
+  const label = (labelEl?.value ?? "").trim();
+  if (!label) {
+    labelEl?.classList.add("vault-input-error");
+    labelEl?.focus();
+    return;
+  }
+  const username = (document.querySelector<HTMLInputElement>("#vault-username-input")?.value ?? "").trim();
+  const password = document.querySelector<HTMLInputElement>("#vault-password-input")?.value ?? "";
+  const note = (document.querySelector<HTMLInputElement>("#vault-note-input")?.value ?? "").trim();
+  const accountKey = document.querySelector<HTMLSelectElement>("#vault-account-select")?.value ?? "";
+  const existing = vaultEditingId ? (vaultEntries ?? []).find((entry) => entry.id === vaultEditingId) : undefined;
+  const hasLink = accountKey.includes("::");
+  const [providerId, accountUuid] = hasLink ? accountKey.split("::") : [null, null];
+  const entry: PasswordVaultEntry = {
+    id: existing?.id ?? `pv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    accountUuid: accountUuid || null,
+    providerId: providerId || null,
+    label,
+    username: username || null,
+    password: password || null,
+    note: note || null,
+    updatedAtMs: Date.now(),
+  };
+  vaultError = "";
+  modal.saving = true;
+  render();
+  try {
+    await invoke("password_vault_save", { entry });
+    vaultEntries = null;
+    vaultEditorOpen = false;
+    vaultEditingId = null;
+  } catch (err) {
+    vaultError = String(err);
+  }
+  modal.saving = false;
+  await loadVaultEntries(true);
+}
+
+async function deleteVaultEntry(id: string): Promise<void> {
+  if (modal.kind !== "settings" || modal.saving) return;
+  vaultError = "";
+  modal.saving = true;
+  render();
+  try {
+    await invoke("password_vault_delete", { id });
+    vaultEntries = null;
+    if (vaultRevealed.has(id)) vaultRevealed.delete(id);
+  } catch (err) {
+    vaultError = String(err);
+  }
+  modal.saving = false;
+  await loadVaultEntries(true);
+}
+
 function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   bindPrimeHubEvents(state, {
     rerender: () => rerenderPreservingScroll(),
@@ -20520,11 +20707,61 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const nextTab = btn.dataset.settingsTab as SettingsTab | undefined;
       if (!nextTab || modal.tab === nextTab) return;
       modal.tab = nextTab;
+      if (nextTab === "passwords") void loadVaultEntries();
       modalInnerScrollTops[".settings-tab-body"] = 0;
       render();
       const bodyEl = document.querySelector<HTMLElement>(".settings-tab-body");
       if (bodyEl) bodyEl.scrollTop = 0;
     });
+  });
+
+  document.querySelector<HTMLButtonElement>("#vault-add-entry-btn")?.addEventListener("click", () => {
+    if (modal.kind !== "settings" || modal.saving) return;
+    vaultError = "";
+    vaultEditorOpen = true;
+    vaultEditingId = null;
+    render();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-vault-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (modal.kind !== "settings" || modal.saving) return;
+      vaultError = "";
+      vaultEditorOpen = true;
+      vaultEditingId = btn.dataset.vaultEdit ?? null;
+      render();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-vault-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.vaultDelete ?? "";
+      if (!id || modal.kind !== "settings" || modal.saving) return;
+      if (vaultDeleteArmed !== id) {
+        vaultDeleteArmed = id;
+        render();
+        return;
+      }
+      vaultDeleteArmed = null;
+      void deleteVaultEntry(id);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-vault-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.vaultReveal ?? "";
+      if (!id) return;
+      if (vaultRevealed.has(id)) vaultRevealed.delete(id);
+      else vaultRevealed.add(id);
+      render();
+    });
+  });
+  document.querySelector<HTMLButtonElement>("#vault-save-btn")?.addEventListener("click", () => {
+    void saveVaultEntryFromForm();
+  });
+  document.querySelector<HTMLButtonElement>("#vault-cancel-btn")?.addEventListener("click", () => {
+    if (modal.kind !== "settings" || modal.saving) return;
+    vaultError = "";
+    vaultEditorOpen = false;
+    vaultEditingId = null;
+    render();
   });
 
   document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
