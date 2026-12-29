@@ -1284,6 +1284,11 @@ pub fn detect_sensitive_file_path(path: &std::path::Path) -> Option<&'static str
         | "credentials.json"
         | "login data"
         | "cookies"
+        | "cookies.sqlite"
+        | "web data"
+        | "logins.json"
+        | "key4.db"
+        | "accounts.json"
     ) {
       return Some("敏感凭据或密钥文件");
     }
@@ -2584,6 +2589,13 @@ $title = if ($win) {{ [string]$win.Current.Name }} else {{ '' }}
             })
           }
           "read" => {
+            let read_canonical = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+            if let Some(_reason) = detect_sensitive_file_path(&read_canonical) {
+              return Err(format!(
+                "Security policy: agent file reads cannot open credential or key files ({}). Open it yourself in the app instead.",
+                read_canonical.display()
+              ));
+            }
             let bytes = std::fs::read(&path)
               .map_err(|e| format!("读取文件 {} 失败: {e}", path.display()))?;
             let slice = &bytes[..bytes.len().min(32 * 1024)];
