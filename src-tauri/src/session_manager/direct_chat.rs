@@ -1828,6 +1828,12 @@ impl SessionManager {
         {
           let include_desktop_tools = ext.enable_computer_use && cu_settings.enabled;
           let has_enabled_mcp = mcp_servers.iter().any(|s| s.enabled);
+          if !mgr.agent_master_permission().await {
+            return Ok(
+              "Agent access is off right now, so I can't act on your computer or use connected tools. Turn on Agent access in Settings and ask again."
+                .to_string(),
+            );
+          }
           if include_desktop_tools || has_enabled_mcp {
             let app_prog_ev = app_handle.clone();
             let ext_name_ev = ext.name.clone();
