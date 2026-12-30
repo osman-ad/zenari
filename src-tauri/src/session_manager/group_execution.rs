@@ -1398,7 +1398,7 @@ impl SessionManager {
           let include_desktop_tools = agent.enable_computer_use && cu_settings.enabled;
           let has_enabled_mcp = mcp_servers.iter().any(|s| s.enabled);
           if !self.agent_master_permission().await {
-            return Ok(
+            return Some(
               "Agent access is off right now, so I can't act on your computer or use connected tools. Turn on Agent access in Settings and ask again."
                 .to_string(),
             );
