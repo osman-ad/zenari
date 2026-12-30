@@ -168,6 +168,9 @@
     "allow-test-mcp-server",
     "allow-pick-local-attachment-files",
     "allow-stop-group-relay",
-    "allow-byok-chat-completion"
+    "allow-byok-chat-completion",
+    "allow-submit-community-report",
+    "allow-fetch-live-fix-status",
+    "allow-fetch-live-prompt-vault"
   ]
 }

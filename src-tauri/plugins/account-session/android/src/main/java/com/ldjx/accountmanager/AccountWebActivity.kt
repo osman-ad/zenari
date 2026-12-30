@@ -76,6 +76,7 @@ class AccountWebActivity : AppCompatActivity() {
 
     private lateinit var headerTitleView: TextView
     private lateinit var backBtn: Button
+    private lateinit var desktopModeBtn: Button
     private lateinit var refreshBtn: Button
     private lateinit var closePopupBtn: Button
     private lateinit var mainWebContainer: FrameLayout
@@ -92,6 +93,7 @@ class AccountWebActivity : AppCompatActivity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private var currentSpec: AndroidAccountSessionSpec? = null
+    private var currentDesktopMode: Boolean = false
     private var mainWebView: WebView? = null
     private var committedAuthority: String? = null
     private var popupWebView: WebView? = null
@@ -140,14 +142,33 @@ class AccountWebActivity : AppCompatActivity() {
     ) { result ->
         val callback = pendingFilePathCallback ?: return@registerForActivityResult
         pendingFilePathCallback = null
+        mainWebView?.onResume()
+        popupWebView?.onResume()
         if (result.resultCode != RESULT_OK) {
             callback.onReceiveValue(null)
             return@registerForActivityResult
         }
         val data = result.data
+        val collected = mutableListOf<Uri>()
         val clip = data?.clipData
-        val uris = if (clip != null && clip.itemCount > 0) {
-            Array(clip.itemCount) { i -> clip.getItemAt(i).uri }
+        if (clip != null && clip.itemCount > 0) {
+            for (i in 0 until clip.itemCount) {
+                clip.getItemAt(i)?.uri?.let { collected.add(it) }
+            }
+        }
+        if (collected.isEmpty()) {
+            data?.data?.let { collected.add(it) }
+        }
+        val uris = if (collected.isNotEmpty()) {
+            collected.forEach { uri ->
+                runCatching {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+            }
+            collected.toTypedArray()
         } else {
             WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
         }
@@ -675,6 +696,201 @@ class AccountWebActivity : AppCompatActivity() {
             "doc", "docx", "xls", "xlsx", "ppt", "pptx", "apk",
         )
 
+        private const val DESKTOP_CHROME_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+        private const val DESKTOP_VIEWPORT_SCRIPT = """
+            (() => {
+              try {
+                let meta = document.querySelector('meta[name="viewport"]');
+                if (!meta) {
+                  meta = document.createElement('meta');
+                  meta.name = 'viewport';
+                  (document.head || document.documentElement).appendChild(meta);
+                }
+                meta.setAttribute('content', 'width=1280, initial-scale=0.35, maximum-scale=3.0, user-scalable=yes');
+              } catch (_) {}
+            })();
+        """
+
+        private const val WHATSAPP_MOBILE_FIT_SCRIPT = """
+            (() => {
+              try {
+                if (!(location.hostname || '').toLowerCase().includes('whatsapp.com')) return;
+                let meta = document.querySelector('meta[name="viewport"]');
+                if (!meta) {
+                  meta = document.createElement('meta');
+                  meta.name = 'viewport';
+                  (document.head || document.documentElement).appendChild(meta);
+                }
+                meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                document.documentElement.classList.add('mp-wa-mob');
+
+                if (!document.getElementById('__mp_wa_mobile_css__')) {
+                  const st = document.createElement('style');
+                  st.id = '__mp_wa_mobile_css__';
+                  st.textContent = `
+                    html.mp-wa-mob, html.mp-wa-mob body, html.mp-wa-mob #app,
+                    html.mp-wa-mob .app-wrapper-web, html.mp-wa-mob .two, html.mp-wa-mob .three {
+                      min-width: 0 !important;
+                      width: 100vw !important;
+                      max-width: 100vw !important;
+                      overflow-x: hidden !important;
+                    }
+                    html.mp-wa-mob #app > div, html.mp-wa-mob #app > div > div {
+                      min-width: 0 !important;
+                      max-width: 100vw !important;
+                    }
+                    html.mp-wa-mob .landing-wrapper, html.mp-wa-mob .landing-window,
+                    html.mp-wa-mob .landing-main, html.mp-wa-mob .landing-header {
+                      min-width: 0 !important;
+                      width: 100% !important;
+                      max-width: 100vw !important;
+                      padding-left: 12px !important;
+                      padding-right: 12px !important;
+                      box-sizing: border-box !important;
+                    }
+                    html.mp-wa-mob .landing-main > div {
+                      flex-direction: column !important;
+                      align-items: center !important;
+                      gap: 16px !important;
+                    }
+                    html.mp-wa-mob canvas {
+                      max-width: 82vw !important;
+                      height: auto !important;
+                    }
+                    html.mp-wa-mob:not(.mp-wa-chat-open) #main,
+                    html.mp-wa-mob:not(.mp-wa-chat-open) [data-mp-wa-role="main-col"] {
+                      display: none !important;
+                    }
+                    html.mp-wa-mob:not(.mp-wa-chat-open) #side,
+                    html.mp-wa-mob:not(.mp-wa-chat-open) [data-mp-wa-role="side-col"] {
+                      display: flex !important;
+                      width: 100vw !important;
+                      max-width: 100vw !important;
+                      min-width: 0 !important;
+                      flex: 1 1 100% !important;
+                    }
+                    html.mp-wa-mob.mp-wa-chat-open #side,
+                    html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="side-col"],
+                    html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="rail-col"] {
+                      display: none !important;
+                    }
+                    html.mp-wa-mob.mp-wa-chat-open #main,
+                    html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="main-col"] {
+                      display: flex !important;
+                      width: 100vw !important;
+                      max-width: 100vw !important;
+                      min-width: 0 !important;
+                      flex: 1 1 100% !important;
+                    }
+                    html.mp-wa-mob.mp-wa-chat-open #main header {
+                      padding-left: 88px !important;
+                    }
+                    #__mp_wa_back_btn__ {
+                      display: none;
+                      position: fixed;
+                      top: 9px;
+                      left: 8px;
+                      z-index: 2147483647;
+                      background: #00a884;
+                      color: #ffffff;
+                      border: none;
+                      border-radius: 999px;
+                      padding: 6px 12px;
+                      font-size: 13px;
+                      font-weight: 700;
+                      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+                      cursor: pointer;
+                    }
+                    html.mp-wa-mob.mp-wa-chat-open #__mp_wa_back_btn__ {
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 4px;
+                    }
+                  `;
+                  (document.head || document.documentElement).appendChild(st);
+                }
+
+                const tagPanes = () => {
+                  const side = document.getElementById('side');
+                  if (!side) return;
+                  let col = side;
+                  while (col && col.parentElement && col.parentElement.children.length < 2) {
+                    col = col.parentElement;
+                  }
+                  const container = col ? col.parentElement : null;
+                  if (!container) return;
+                  const kids = Array.from(container.children);
+                  for (const k of kids) {
+                    if (k === col || k.contains(side)) {
+                      k.setAttribute('data-mp-wa-role', 'side-col');
+                    } else if (k.querySelector('#main') || k === kids[kids.length - 1]) {
+                      k.setAttribute('data-mp-wa-role', 'main-col');
+                    } else if (k.getBoundingClientRect().width <= 90) {
+                      k.setAttribute('data-mp-wa-role', 'rail-col');
+                    }
+                  }
+                };
+
+                if (!document.getElementById('__mp_wa_back_btn__')) {
+                  const btn = document.createElement('button');
+                  btn.id = '__mp_wa_back_btn__';
+                  btn.type = 'button';
+                  btn.textContent = '← Chats';
+                  btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    document.documentElement.classList.remove('mp-wa-chat-open');
+                  });
+                  (document.body || document.documentElement).appendChild(btn);
+                }
+
+                if (!window.__mpWaMobBound) {
+                  window.__mpWaMobBound = true;
+                  document.addEventListener('click', (ev) => {
+                    if (!document.documentElement.classList.contains('mp-wa-mob')) return;
+                    const t = ev.target;
+                    if (t && t.closest && (t.closest('#pane-side') || t.closest('[role="listitem"]') || t.closest('[role="row"]'))) {
+                      if (t.closest('#side')) {
+                        setTimeout(() => {
+                          tagPanes();
+                          if (document.getElementById('main')) {
+                            document.documentElement.classList.add('mp-wa-chat-open');
+                          }
+                        }, 120);
+                      }
+                    }
+                  }, true);
+                  const mo = new MutationObserver(() => {
+                    if (!document.documentElement.classList.contains('mp-wa-mob')) return;
+                    tagPanes();
+                  });
+                  mo.observe(document.documentElement, { childList: true, subtree: true });
+                }
+
+                tagPanes();
+              } catch (_) {}
+            })();
+        """
+
+        private const val WHATSAPP_MOBILE_FIT_OFF_SCRIPT = """
+            (() => {
+              try {
+                document.documentElement.classList.remove('mp-wa-mob', 'mp-wa-chat-open');
+                const st = document.getElementById('__mp_wa_mobile_css__');
+                if (st) st.remove();
+                const btn = document.getElementById('__mp_wa_back_btn__');
+                if (btn) btn.remove();
+              } catch (_) {}
+            })();
+        """
+
+        private fun isAutoDesktopUrl(url: String?): Boolean {
+            val low = url?.lowercase().orEmpty()
+            return low.contains("web.whatsapp.com") || low.contains("whatsapp.com")
+        }
+
         private fun sanitizeAndroidUserAgent(raw: String): String {
             return raw
                 .replace("; wv)", ")")
@@ -733,13 +949,18 @@ class AccountWebActivity : AppCompatActivity() {
             if (scheme == "data") return true
             if (scheme != "https" && scheme != "http") return false
             val queryNames = runCatching { uri.queryParameterNames }.getOrDefault(emptySet())
-            if (queryNames.any {
+            val hasAzureSas = queryNames.any { it.equals("sig", ignoreCase = true) } &&
+                queryNames.any { it.equals("sv", ignoreCase = true) }
+            if (hasAzureSas || queryNames.any {
                     it.equals("response-content-disposition", ignoreCase = true) ||
                         it.equals("content-disposition", ignoreCase = true) ||
                         it.equals("rscd", ignoreCase = true) ||
                         it.equals("download", ignoreCase = true) ||
+                        it.equals("filename", ignoreCase = true) ||
                         it.equals("media_grant", ignoreCase = true) ||
-                        it.equals("x-amz-signature", ignoreCase = true)
+                        it.equals("x-amz-signature", ignoreCase = true) ||
+                        it.equals("x-goog-signature", ignoreCase = true) ||
+                        it.equals("ossaccesskeyid", ignoreCase = true)
                 }
             ) {
                 return true
@@ -1350,6 +1571,17 @@ class AccountWebActivity : AppCompatActivity() {
             )
         }
 
+        desktopModeBtn = Button(this).apply {
+            textSize = 12f
+            isAllCaps = false
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            minWidth = 0
+            minimumWidth = 0
+            setOnClickListener {
+                toggleDesktopMode()
+            }
+        }
+
         refreshBtn = Button(this).apply {
             textSize = 13f
             isAllCaps = false
@@ -1367,6 +1599,7 @@ class AccountWebActivity : AppCompatActivity() {
 
         topBar.addView(backBtn)
         topBar.addView(headerTitleView)
+        topBar.addView(desktopModeBtn)
         topBar.addView(refreshBtn)
 
         val contentFrame = FrameLayout(this).apply {
@@ -1595,9 +1828,11 @@ class AccountWebActivity : AppCompatActivity() {
         if (!spec.proxyUrl.isNullOrBlank()) RecentAccountPages.discardAll()
 
         currentSpec = spec
+        currentDesktopMode = resolveDesktopModeForSpec(spec)
         activeSessionGeneration.incrementAndGet()
         mainInputEnabled = false
-        backBtn.text = AccountSessionLanguage.text("← 账号", "← Accounts")
+        backBtn.text = AccountSessionLanguage.text("⇄ 切换账号", "⇄ Switch")
+        updateDesktopModeButton()
         refreshBtn.text = AccountSessionLanguage.text("刷新", "Refresh")
         closePopupBtn.text = AccountSessionLanguage.text("关闭认证", "Close")
         downloadOpenBtn.text = AccountSessionLanguage.text("打开", "Open")
@@ -1716,6 +1951,17 @@ class AccountWebActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView, url: String?) {
                     if (!ownsMainView(view, spec)) return
                     view.evaluateJavascript(BLOB_DOWNLOAD_INIT_SCRIPT, null)
+                    val isWa = isAutoDesktopUrl(spec.entryUrl) || isAutoDesktopUrl(url)
+                    if (isWa) {
+                        if (currentDesktopMode) {
+                            view.evaluateJavascript(WHATSAPP_MOBILE_FIT_OFF_SCRIPT, null)
+                            view.evaluateJavascript(DESKTOP_VIEWPORT_SCRIPT, null)
+                        } else {
+                            view.evaluateJavascript(WHATSAPP_MOBILE_FIT_SCRIPT, null)
+                        }
+                    } else if (currentDesktopMode) {
+                        view.evaluateJavascript(DESKTOP_VIEWPORT_SCRIPT, null)
+                    }
                     snapshotLegacyVaultIfNeeded(spec, url)
                     spec.desktopBridgeScript?.takeIf { it.isNotBlank() }?.let { bridgeJs ->
                         view.evaluateJavascript(bridgeJs, null)
@@ -1803,27 +2049,7 @@ class AccountWebActivity : AppCompatActivity() {
                         filePathCallback.onReceiveValue(null)
                         return true
                     }
-                    cancelPendingFileChooser()
-                    pendingFilePathCallback = filePathCallback
-                    val allowMultiple = fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
-                    val primaryIntent = runCatching {
-                        fileChooserParams?.createIntent()?.apply {
-                            if (allowMultiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                        }
-                    }.getOrNull()
-                    if (primaryIntent != null && runCatching { fileChooserLauncher.launch(primaryIntent) }.isSuccess) {
-                        return true
-                    }
-                    val fallbackIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "*/*"
-                        if (allowMultiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                    }
-                    if (runCatching { fileChooserLauncher.launch(fallbackIntent) }.isSuccess) {
-                        return true
-                    }
-                    cancelPendingFileChooser()
-                    return false
+                    return launchWebFileChooser(filePathCallback, fileChooserParams)
                 }
             }
 
@@ -2060,6 +2286,18 @@ class AccountWebActivity : AppCompatActivity() {
                     pendingWebPermissionAllowedResources = null
                 }
             }
+
+            override fun onShowFileChooser(
+                webView: WebView,
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: FileChooserParams?,
+            ): Boolean {
+                if (webView !== popupWebView) {
+                    filePathCallback.onReceiveValue(null)
+                    return true
+                }
+                return launchWebFileChooser(filePathCallback, fileChooserParams)
+            }
         }
 
         popupWebView = popup
@@ -2231,6 +2469,96 @@ class AccountWebActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun normalizeAcceptMimeTypes(rawTypes: Array<String>?): List<String> {
+        if (rawTypes.isNullOrEmpty()) return emptyList()
+        val mimeMap = MimeTypeMap.getSingleton()
+        val result = LinkedHashSet<String>()
+        for (raw in rawTypes) {
+            for (part in raw.split(',')) {
+                val token = part.trim().lowercase()
+                if (token.isEmpty()) continue
+                if (token == "*/*") return emptyList()
+                if (token.contains('/')) {
+                    result.add(token)
+                } else {
+                    val ext = token.removePrefix(".")
+                    val mapped = mimeMap.getMimeTypeFromExtension(ext)
+                    if (!mapped.isNullOrBlank()) {
+                        result.add(mapped)
+                    } else if (ext in setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "avif")) {
+                        result.add("image/*")
+                    } else if (ext in setOf("mp4", "mov", "webm", "mkv", "avi", "m4v", "3gp")) {
+                        result.add("video/*")
+                    }
+                }
+            }
+        }
+        return result.toList()
+    }
+
+    private fun buildPickerIntent(
+        action: String,
+        mimeTypes: List<String>,
+        allowMultiple: Boolean,
+    ): Intent {
+        return Intent(action).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (allowMultiple) {
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+            when {
+                mimeTypes.isEmpty() -> {
+                    type = "*/*"
+                }
+                mimeTypes.size == 1 -> {
+                    type = mimeTypes[0]
+                }
+                mimeTypes.all { it.startsWith("image/") } -> {
+                    type = "image/*"
+                }
+                mimeTypes.all { it.startsWith("video/") } -> {
+                    type = "video/*"
+                }
+                else -> {
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
+                }
+            }
+        }
+    }
+
+    private fun launchWebFileChooser(
+        filePathCallback: ValueCallback<Array<Uri>>,
+        fileChooserParams: WebChromeClient.FileChooserParams?,
+    ): Boolean {
+        cancelPendingFileChooser()
+        pendingFilePathCallback = filePathCallback
+        val allowMultiple = fileChooserParams?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+        val mimeTypes = normalizeAcceptMimeTypes(fileChooserParams?.acceptTypes)
+        val title = AccountSessionLanguage.text("选择图片、视频或文件", "Choose photo, video, or file")
+
+        val getContentIntent = buildPickerIntent(Intent.ACTION_GET_CONTENT, mimeTypes, allowMultiple)
+        if (runCatching { fileChooserLauncher.launch(Intent.createChooser(getContentIntent, title)) }.isSuccess) {
+            return true
+        }
+        val openDocIntent = buildPickerIntent(Intent.ACTION_OPEN_DOCUMENT, mimeTypes, allowMultiple)
+        if (runCatching { fileChooserLauncher.launch(Intent.createChooser(openDocIntent, title)) }.isSuccess) {
+            return true
+        }
+        val fallbackIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            type = "*/*"
+            if (allowMultiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        if (runCatching { fileChooserLauncher.launch(fallbackIntent) }.isSuccess) {
+            return true
+        }
+        cancelPendingFileChooser()
+        return false
+    }
+
     private fun cancelPendingFileChooser() {
         pendingFilePathCallback?.onReceiveValue(null)
         pendingFilePathCallback = null
@@ -2302,6 +2630,81 @@ class AccountWebActivity : AppCompatActivity() {
         }
     }
 
+    private fun resolveDesktopModeForSpec(spec: AndroidAccountSessionSpec): Boolean {
+        val prefs = getSharedPreferences("museprime_desktop_mode", MODE_PRIVATE)
+        val key = "acc_${spec.uuid}"
+        return if (prefs.contains(key)) {
+            prefs.getBoolean(key, false)
+        } else {
+            // WhatsApp Web defaults to Mobile-Fit (Desktop UA + mobile screen layout); 1 tap switches to full PC split-pane
+            false
+        }
+    }
+
+    private fun updateDesktopModeButton() {
+        if (!::desktopModeBtn.isInitialized) return
+        val isWa = isAutoDesktopUrl(currentSpec?.entryUrl)
+        if (currentDesktopMode) {
+            desktopModeBtn.text = "🖥️ PC"
+            desktopModeBtn.setTextColor(Color.parseColor("#2563EB"))
+        } else {
+            desktopModeBtn.text = if (isWa) "📱 Fit" else "📱 Mob"
+            desktopModeBtn.setTextColor(Color.parseColor(if (isWa) "#059669" else "#475569"))
+        }
+    }
+
+    private fun applyDesktopModeToWebView(wv: WebView, enabled: Boolean) {
+        val isWa = isAutoDesktopUrl(currentSpec?.entryUrl) || isAutoDesktopUrl(wv.url)
+        wv.settings.apply {
+            useWideViewPort = true
+            loadWithOverviewMode = if (isWa) enabled else true
+            setSupportZoom(true)
+            builtInZoomControls = enabled
+            displayZoomControls = false
+            // WhatsApp Web MUST always keep Desktop Chrome UA — sending a Mobile UA triggers the "Download WhatsApp App" redirect
+            if (enabled || isWa) {
+                userAgentString = DESKTOP_CHROME_UA
+            } else {
+                val baseUa = runCatching { WebSettings.getDefaultUserAgent(applicationContext) }
+                    .getOrElse { userAgentString }
+                userAgentString = sanitizeAndroidUserAgent(baseUa)
+            }
+        }
+    }
+
+    private fun toggleDesktopMode() {
+        val spec = currentSpec ?: return
+        currentDesktopMode = !currentDesktopMode
+        getSharedPreferences("museprime_desktop_mode", MODE_PRIVATE)
+            .edit()
+            .putBoolean("acc_${spec.uuid}", currentDesktopMode)
+            .apply()
+        updateDesktopModeButton()
+        val target = mainWebView ?: return
+        applyDesktopModeToWebView(target, currentDesktopMode)
+        popupWebView?.let { applyDesktopModeToWebView(it, currentDesktopMode) }
+        val curUrl = target.url.orEmpty()
+        val isWa = isAutoDesktopUrl(spec.entryUrl) || isAutoDesktopUrl(curUrl)
+        if (isWa) {
+            // If an older session got redirected to www.whatsapp.com (Download App page), recover cleanly to web.whatsapp.com
+            if (!curUrl.contains("web.whatsapp.com", ignoreCase = true)) {
+                runCatching { target.clearCache(true) }
+                target.loadUrl("https://web.whatsapp.com/")
+            } else if (currentDesktopMode) {
+                target.evaluateJavascript(WHATSAPP_MOBILE_FIT_OFF_SCRIPT, null)
+                target.evaluateJavascript(DESKTOP_VIEWPORT_SCRIPT, null)
+            } else {
+                target.evaluateJavascript(WHATSAPP_MOBILE_FIT_SCRIPT, null)
+            }
+            return
+        }
+        if (curUrl.isBlank()) {
+            target.loadUrl(spec.entryUrl)
+        } else {
+            target.reload()
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureAccountWebView(
         wv: WebView,
@@ -2327,16 +2730,13 @@ class AccountWebActivity : AppCompatActivity() {
                 setSupportMultipleWindows(supportMultipleWindows)
                 javaScriptCanOpenWindowsAutomatically = false
                 allowFileAccess = false
-                allowContentAccess = false
+                allowContentAccess = true
                 mediaPlaybackRequiresUserGesture = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                val cleanUa = sanitizeAndroidUserAgent(userAgentString)
-                if (cleanUa != userAgentString) {
-                    userAgentString = cleanUa
-                }
             }
+            applyDesktopModeToWebView(wv, currentDesktopMode)
             if (!isPopup && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 runCatching {
                     WebViewCompat.addDocumentStartJavaScript(
@@ -2659,7 +3059,7 @@ class AccountWebActivity : AppCompatActivity() {
                         requestMethod = "GET"
                         instanceFollowRedirects = false
                         if (userAgent.isNotEmpty()) setRequestProperty("User-Agent", userAgent)
-                        if (!probeAttachment && isSameSiteOrAllowedHost(initialParsed.host, currentUrl.host, spec.allowedHosts)) {
+                        if (isSameSiteOrAllowedHost(initialParsed.host, currentUrl.host, spec.allowedHosts)) {
                             profileCookieManager?.getCookie(currentUrl.toString())
                                 ?.takeIf { it.isNotEmpty() }
                                 ?.let { setRequestProperty("Cookie", it) }
@@ -2695,9 +3095,22 @@ class AccountWebActivity : AppCompatActivity() {
                 }
                 val contentDisp = response.getHeaderField("Content-Disposition")
                 val serverMime = response.contentType ?: declaredMime
+                val cleanServerMime = serverMime?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+                val isDownloadableMime = cleanServerMime.startsWith("image/") ||
+                    cleanServerMime.startsWith("video/") ||
+                    cleanServerMime.startsWith("audio/") ||
+                    cleanServerMime == "application/octet-stream" ||
+                    cleanServerMime == "application/pdf" ||
+                    cleanServerMime == "application/zip" ||
+                    cleanServerMime == "application/x-zip-compressed" ||
+                    cleanServerMime == "application/gzip" ||
+                    cleanServerMime == "application/msword" ||
+                    cleanServerMime.startsWith("application/vnd.") ||
+                    cleanServerMime == "text/csv" ||
+                    cleanServerMime == "text/markdown"
                 if (probeAttachment &&
                     !contentDisp?.substringBefore(';')?.trim().equals("attachment", ignoreCase = true) &&
-                    !serverMime?.substringBefore(';')?.trim().equals("application/octet-stream", ignoreCase = true)
+                    !isDownloadableMime
                 ) {
                     return@execute
                 }

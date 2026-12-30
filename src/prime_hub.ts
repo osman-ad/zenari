@@ -29,7 +29,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     name: "ChatGPT",
     shortName: "GPT",
     entryUrl: "https://chatgpt.com/",
-    allowedHosts: "auth.openai.com, openai.com",
+    allowedHosts: "auth.openai.com, openai.com, accounts.google.com",
     tagline: "OpenAI flagship chat",
     accent: "#10A37F",
   },
@@ -38,7 +38,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     name: "Gemini",
     shortName: "Gemini",
     entryUrl: "https://gemini.google.com/",
-    allowedHosts: "accounts.google.com",
+    allowedHosts: "accounts.google.com, google.com",
     tagline: "Google multimodal AI",
     accent: "#25ebca",
   },
@@ -56,7 +56,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     name: "DeepSeek",
     shortName: "DS",
     entryUrl: "https://chat.deepseek.com/",
-    allowedHosts: "",
+    allowedHosts: "accounts.google.com",
     tagline: "Deep reasoning assistant",
     accent: "#4dfee1",
   },
@@ -65,7 +65,7 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     name: "Grok",
     shortName: "Grok",
     entryUrl: "https://grok.com/",
-    allowedHosts: "x.ai, accounts.x.ai",
+    allowedHosts: "x.ai, accounts.x.ai, accounts.google.com",
     tagline: "Real-time AI from xAI",
     accent: "#33554f",
   },
@@ -86,6 +86,24 @@ export const PRIME_AI_PRESETS: PrimeSitePreset[] = [
     allowedHosts: "perplexity.ai, accounts.google.com",
     tagline: "AI answer engine",
     accent: "#08b296",
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp Web",
+    shortName: "WA",
+    entryUrl: "https://web.whatsapp.com/",
+    allowedHosts: "web.whatsapp.com, whatsapp.com, whatsapp.net",
+    tagline: "Multi-WhatsApp · Auto PC Mode QR",
+    accent: "#25D366",
+  },
+  {
+    id: "telegram",
+    name: "Telegram Web",
+    shortName: "TG",
+    entryUrl: "https://web.telegram.org/a/",
+    allowedHosts: "web.telegram.org, telegram.org",
+    tagline: "Multi-Telegram accounts",
+    accent: "#0088CC",
   },
 ];
 
@@ -150,10 +168,13 @@ export interface PrimeHubCallbacks {
   saveNote: (title: string, content: string) => Promise<void> | void;
   onLockStateChange: () => void;
   reloginAccount?: (providerId: string, uuid: string) => Promise<void> | void;
+  deleteAccount?: (providerId: string, uuid: string) => Promise<void> | void;
   openByokStudio?: () => void;
   openGuideModal?: () => void;
   openSecurityModal?: () => void;
   openBugModal?: () => void;
+  openVaultModal?: () => void;
+  openBackupModal?: () => void;
 }
 
 // Persistent state
@@ -164,6 +185,9 @@ let quickAddPickerOpen = false;
 
 // Broadcast state
 let broadcastPrompt = "";
+export function setBroadcastPromptDraft(text: string): void {
+  broadcastPrompt = text;
+}
 const broadcastSelectedKeys = new Set<string>();
 let broadcastRunning = false;
 let broadcastResults: BroadcastTargetResult[] = [];
@@ -340,6 +364,8 @@ export function detectAiBrandKey(provider: Pick<ProviderInfo, "id" | "name" | "s
   if (haystack.includes("grok") || haystack.includes("x.ai")) return "grok";
   if (haystack.includes("manus")) return "manus";
   if (haystack.includes("perplexity")) return "perplexity";
+  if (haystack.includes("whatsapp")) return "whatsapp";
+  if (haystack.includes("telegram")) return "telegram";
   if (haystack.includes("kimi") || haystack.includes("moonshot")) return "kimi";
   if (provider.id === "muse" || haystack.includes("muse")) return "muse";
   return null;
@@ -364,6 +390,10 @@ export function renderAiBrandSvg(brandKey: string, extraClass = ""): string {
       return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V7l5 6 3-4 3 4 5-6v11"/></svg></span>`;
     case "perplexity":
       return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7l7 5 7-5"/><path d="M5 17l7-5 7 5"/><rect x="5" y="7" width="14" height="10" rx="1"/></svg></span>`;
+    case "whatsapp":
+      return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8A9 9 0 1 1 8.4 19.6L3 21z"/><path d="M9.2 9.1c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c-.1.1-.2.3-.1.5.4.8 1.2 1.6 2 2 .2.1.4 0 .5-.1l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.4-1.7.5-3.1-.1-1.6-.7-3.4-2.5-4.1-4.1-.6-1.4-.5-2.5-.1-3.1z"/></svg></span>`;
+    case "telegram":
+      return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5L2 12.5l7 1.8M21 5l-2.8 14.5L11.5 15M21 5L9 14.3M9 14.3v4.7l2.5-4"/></svg></span>`;
     case "kimi":
       return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14"/><path d="M17 5l-7 7 7 7"/></svg></span>`;
     default:
@@ -388,7 +418,6 @@ export const ICON_PH_COMPARE = `<svg width="20" height="20" viewBox="0 0 24 24" 
 export const ICON_PH_LOCK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>`;
 const ICON_PH_PLUS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 const ICON_PH_SPARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
-const ICON_PH_THEME = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
 const ICON_PH_COPY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const ICON_PH_EXTERNAL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
 export const ICON_PH_API = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`;
@@ -396,6 +425,7 @@ const ICON_PH_GUIDE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="non
 const ICON_PH_SHIELD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
 const ICON_PH_BUG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>`;
 const ICON_PH_RELOAD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`;
+const ICON_PH_TRASH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
 
 // ---------------------------------------------------------------------------
 // Shared Category Filter Bar (usable in Accounts tab too)
@@ -489,6 +519,7 @@ function renderHubAccountCard(
         </div>
       </div>
       <button class="ph-relogin-btn" data-ph-relogin-provider="${escapeHtml(acc.providerId)}" data-ph-relogin-uuid="${escapeHtml(acc.uuid)}" title="Reload / Re-login session" aria-label="Reload or re-login session" type="button">${ICON_PH_RELOAD}</button>
+      <button class="ph-delete-btn" data-ph-delete-provider="${escapeHtml(acc.providerId)}" data-ph-delete-uuid="${escapeHtml(acc.uuid)}" title="Delete account" aria-label="Delete account" type="button">${ICON_PH_TRASH}</button>
       <span class="ph-account-chevron" aria-hidden="true">›</span>
     </div>
   `;
@@ -614,41 +645,29 @@ export function renderPrimeHomeView(
             <button class="ph-link-btn" data-ph-action="goto-accounts" type="button">Manage all →</button>
           </div>
           <div class="ph-actions-grid">
+            <button class="ph-action-tile" data-ph-action="open-vault" type="button">
+              <span class="ph-action-icon ph-ic-emerald">${ICON_PH_SPARK}</span>
+              <span class="ph-action-label">Prompt Vault</span>
+            </button>
             <button class="ph-action-tile" data-ph-action="open-byok" type="button">
               <span class="ph-action-icon ph-ic-violet">${ICON_PH_API}</span>
               <span class="ph-action-label">API Studio</span>
             </button>
-            <button class="ph-action-tile" data-ph-action="goto-accounts" type="button">
-              <span class="ph-action-icon ph-ic-blue">${ICON_PH_ACCOUNTS}</span>
-              <span class="ph-action-label">Accounts</span>
-            </button>
-            <button class="ph-action-tile" data-ph-action="prompts" type="button">
-              <span class="ph-action-icon ph-ic-emerald">${ICON_PH_SPARK}</span>
-              <span class="ph-action-label">Prompts</span>
-            </button>
-            <button class="ph-action-tile" data-ph-action="goto-broadcast" type="button">
-              <span class="ph-action-icon ph-ic-cyan">${ICON_PH_BROADCAST}</span>
-              <span class="ph-action-label">Broadcast</span>
-            </button>
-            <button class="ph-action-tile" data-ph-action="goto-compare" type="button">
-              <span class="ph-action-icon ph-ic-amber">${ICON_PH_COMPARE}</span>
-              <span class="ph-action-label">Compare</span>
-            </button>
-            <button class="ph-action-tile" data-ph-action="theme" type="button">
-              <span class="ph-action-icon ph-ic-slate">${ICON_PH_THEME}</span>
-              <span class="ph-action-label">Themes</span>
-            </button>
-            <button class="ph-action-tile" data-ph-action="open-guide" type="button">
-              <span class="ph-action-icon ph-ic-teal">${ICON_PH_GUIDE}</span>
-              <span class="ph-action-label">Guide &amp; FAQ</span>
+            <button class="ph-action-tile" data-ph-action="open-backup" type="button">
+              <span class="ph-action-icon ph-ic-blue">${ICON_PH_SHIELD}</span>
+              <span class="ph-action-label">Backup</span>
             </button>
             <button class="ph-action-tile" data-ph-action="open-security" type="button">
-              <span class="ph-action-icon ph-ic-emerald">${ICON_PH_SHIELD}</span>
+              <span class="ph-action-icon ph-ic-teal">${ICON_PH_LOCK}</span>
               <span class="ph-action-label">Security</span>
+            </button>
+            <button class="ph-action-tile" data-ph-action="open-guide" type="button">
+              <span class="ph-action-icon ph-ic-amber">${ICON_PH_GUIDE}</span>
+              <span class="ph-action-label">Guide</span>
             </button>
             <button class="ph-action-tile" data-ph-action="open-bug" type="button">
               <span class="ph-action-icon ph-ic-rose">${ICON_PH_BUG}</span>
-              <span class="ph-action-label">Report Bug</span>
+              <span class="ph-action-label">Report &amp; Fix</span>
             </button>
           </div>
         </section>
@@ -1208,6 +1227,17 @@ export function bindPrimeHubEvents(state: ManagerSnapshot, cb: PrimeHubCallbacks
     });
   });
 
+  // 1-click Delete account on account card
+  document.querySelectorAll<HTMLElement>("[data-ph-delete-provider]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const pid = btn.dataset.phDeleteProvider;
+      const uuid = btn.dataset.phDeleteUuid;
+      if (!pid || !uuid) return;
+      void cb.deleteAccount?.(pid, uuid);
+    });
+  });
+
   // Open account card
   document.querySelectorAll<HTMLElement>("[data-ph-open-provider]").forEach((el) => {
     el.addEventListener("click", () => {
@@ -1258,6 +1288,10 @@ export function bindPrimeHubEvents(state: ManagerSnapshot, cb: PrimeHubCallbacks
         cb.openSecurityModal?.();
       } else if (action === "open-bug") {
         cb.openBugModal?.();
+      } else if (action === "open-vault") {
+        cb.openVaultModal?.();
+      } else if (action === "open-backup") {
+        cb.openBackupModal?.();
       } else if (action === "lock") {
         lockWorkspaceNow();
         cb.onLockStateChange();

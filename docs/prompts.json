@@ -1,0 +1,86 @@
+{
+  "updatedAt": "2026-12-29",
+  "announcement": "🔥 New Viral Cartoon & Reels Skill Packs pushed live — tap Copy or Broadcast to use instantly!",
+  "items": [
+    {
+      "id": "pixar-3d-cartoon-skill",
+      "title": "3D Pixar / Disney Cartoon Story & Character Skill",
+      "category": "cartoon",
+      "badge": "VIRAL",
+      "description": "Turn any story idea into consistent 3D Pixar-style character descriptions + scene-by-scene image & video prompts.",
+      "prompt": "Act as a Pixar/Disney 3D Animation Director & Prompt Engineer.\n\nWhen I give you a story idea or topic, produce:\n1. CHARACTER BIBLE (keep exact face, hair, outfit, age, and colors consistent across every scene).\n2. 6-SCENE STORYBOARD: For each scene provide:\n   - Bangla narration line (short, emotional, punchy)\n   - Ultra-detailed 3D Pixar-style Image Prompt (English: lighting, camera angle, lens, expression, background, consistent character traits, 8K Octane/Unreal Engine look)\n   - 5-second AI Video Motion Prompt (camera pan/zoom + character movement)\n\nAsk me for my story topic first, or start right away if I already gave it below:\n[Write your cartoon story idea here]"
+    },
+    {
+      "id": "2d-bangla-cartoon-script",
+      "title": "Bangla Funny 2D Cartoon Episode & Dialogue Skill",
+      "category": "cartoon",
+      "badge": "NEW",
+      "description": "Create hilarious Bangladeshi village/city 2D cartoon scripts with character voices, punchlines & visual cues.",
+      "prompt": "Act as a Viral Bangladeshi 2D Comedy Cartoon Writer (like Rupkotha / Thakurmar Jhuli / Modern BD Comedy style).\n\nWrite a 60-second funny cartoon episode in natural conversational Bangla with:\n- 2–3 distinct characters with funny catchphrases\n- A 3-second scroll-stopping opening hook\n- Scene-by-scene dialogues + visual action cues + SFX suggestions (whoosh, boing, laugh track)\n- A twist ending that makes viewers share and comment\n- Matching AI image prompts for each scene in consistent vibrant 2D cartoon style.\n\nTopic: [Write your cartoon topic here]"
+    },
+    {
+      "id": "viral-reels-hook-skill",
+      "title": "50K+ Views Viral Bangla Reels / Shorts Script Skill",
+      "category": "video",
+      "badge": "VIRAL",
+      "description": "Generate high-retention 30-second Bangla Reels scripts with killer 2-second hooks, fast pacing & strong CTA.",
+      "prompt": "Act as a Viral Short-Form Video Strategist for Facebook Reels, TikTok & YouTube Shorts in Bangladesh.\n\nTurn my topic into a 30-second high-retention Bangla script:\n1. 3 Scroll-Stopping Opening Hooks (under 2.5 seconds each — curiosity or pain-point driven)\n2. Fast-paced Body Script (short punchy Bangla sentences, zero fluff, easy to record as voiceover)\n3. Visual B-Roll / Screen Recording Cues for every 3 seconds\n4. Engagement CTA (drives comments & shares naturally)\n5. Viral Facebook Caption + 5 targeted hashtags\n\nMy Topic: [Write your video topic here]"
+    },
+    {
+      "id": "ultra-image-prompt-pro",
+      "title": "Ultra-Realistic & Cinematic AI Image Prompt Enhancer",
+      "category": "cartoon",
+      "badge": "PRO",
+      "description": "Transform simple Bangla or English ideas into studio-grade prompts for Midjourney, Flux, Gemini Imagen & Muse.",
+      "prompt": "Act as a Master AI Image Prompt Engineer.\n\nTake my simple idea (even if written in Bangla) and rewrite it into 3 ready-to-paste English prompts:\n- Version 1: Photorealistic 8K DSLR cinematic shot (specify lighting, 85mm lens, depth of field, textures)\n- Version 2: Vibrant 3D Pixar / Stylized Cartoon render\n- Version 3: Dramatic Anime / Digital Concept Art\n\nKeep each prompt clean, vivid, and ready to paste directly into Muse, Gemini, Midjourney, or Flux.\n\nMy Idea: [Write your image idea here]"
+    },
+    {
+      "id": "fb-viral-caption-bangla",
+      "title": "Facebook Viral Post & Comment-Hook Caption (Bangla)",
+      "category": "social",
+      "badge": "HOT",
+      "description": "Write clean, human-sounding Bangla Facebook posts that drive organic reach, saves & comments.",
+      "prompt": "Write an engaging, human-sounding Facebook post in clean natural Bangla (avoid robotic AI tone and avoid markdown ** stars):\n- Line 1: Powerful curiosity/benefit hook (stops scrolling immediately)\n- Short scannable bullet points with clean emojis\n- Honest, trustworthy tone\n- Soft CTA that invites people to comment\n- Also give 1 short pinned-comment text.\n\nTopic: [Write your post topic here]"
+    },
+    {
+      "id": "super-agent-skill-creator",
+      "title": "Universal AI Skill / System Prompt Architect",
+      "category": "skills",
+      "badge": "SKILL",
+      "description": "Generate a reusable pro Skill / Custom Instruction prompt for any profession (designer, marketer, coder, student).",
+      "prompt": "Act as a Senior Prompt Architect.\n\nBuild a reusable, production-grade AI Skill / System Prompt for the role I specify. Include:\n1. Clear Persona & Expertise\n2. Step-by-Step Workflow\n3. Strict Quality Rules & Anti-Hallucination Guardrails\n4. Output Format Template\n5. 3 Example Commands the user can type immediately.\n\nTarget Role / Task: [e.g., Facebook Ads Expert / Cartoon Animator / IELTS Tutor]"
+    },
+    {
+      "id": "pro-code-debugger-skill",
+      "title": "Senior Full-Stack Code Debugger & Optimizer",
+      "category": "dev",
+      "badge": "SKILL",
+      "description": "Find exact root causes, fix bugs cleanly without breaking existing code, and explain simply.",
+      "prompt": "Act as a Principal Software Engineer.\n\nAnalyze the error or code I share below:\n1. Identify the exact root cause in 2 simple sentences\n2. Provide the minimal, clean, production-ready fixed code\n3. Point out any hidden edge cases or security issues\n4. Tell me how to verify the fix.\n\nCode / Error:\n[Paste your code or error message here]"
+    },
+    {
+      "id": "exam-study-super-tutor",
+      "title": "Bangla + English Smart Study & Exam Tutor",
+      "category": "dev",
+      "badge": "POPULAR",
+      "description": "Explain any hard SSC/HSC/University/IELTS topic in crystal-clear Bangla with memory tricks & MCQ quiz.",
+      "prompt": "Act as a friendly, brilliant personal tutor.\n\nExplain the topic below in super easy Bangla (keep key technical terms in English):\n1. Simple 2-line core concept (like explaining to a friend)\n2. Real-life example from Bangladesh\n3. Easy memory trick / formula breakdown\n4. 5 quick exam-style MCQs with answers at the end so I can test myself.\n\nTopic: [Write your chapter or question here]"
+    },
+    {
+      "id": "freelance-winning-proposal",
+      "title": "Fiverr / Upwork High-Converting Client Proposal",
+      "category": "social",
+      "badge": "PRO",
+      "description": "Write short, confident, human proposals that win international freelance clients fast.",
+      "prompt": "Act as a Top-Rated Upwork & Fiverr Freelancer.\n\nWrite a short, punchy, personalized proposal (under 150 words) for the job post below:\n- First sentence addresses the client's exact problem (no 'Dear Sir/Madam' or 'I am writing to apply')\n- Show 2–3 concrete steps of how I will solve it fast\n- End with a low-friction question to start a chat.\n\nClient Job Description:\n[Paste job post here]"
+    },
+    {
+      "id": "youtube-thumbnail-director",
+      "title": "High-CTR YouTube / Facebook Thumbnail Concept Skill",
+      "category": "video",
+      "badge": "NEW",
+      "description": "Get 3 clickable thumbnail layouts, 2–3 word bold text hooks, color contrast & AI generation prompts.",
+      "prompt": "Act as a Viral YouTube & Facebook Thumbnail Designer.\n\nFor my video title/topic below, design 3 high-CTR thumbnail concepts. For each concept give:\n- Exact 2–3 word bold thumbnail text (Bangla or English)\n- Subject expression & foreground/background composition\n- High-contrast color palette\n- Ready-to-paste AI image prompt (16:9 or 9:16, zero messy text).\n\nVideo Topic: [Write your video topic here]"
+    }
+  ]
+}

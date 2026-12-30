@@ -177,7 +177,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         name: "Muse · Meta".to_string(),
         short_name: "Muse".to_string(),
         enabled: true,
-        status_text: "已启用".to_string(),
+        status_text: "Active".to_string(),
         entry_url: "https://muse.ai/".to_string(),
         homepage_url: "https://muse.ai/".to_string(),
         callback_origins: vec![
@@ -258,7 +258,7 @@ pub fn sync_custom_providers(records: &[crate::storage::CustomProviderRecord]) {
           name: rec.name.trim().to_string(),
           short_name,
           enabled: true,
-          status_text: "自定义站点".to_string(),
+          status_text: "Custom AI".to_string(),
           entry_url: parsed.to_string(),
           homepage_url: origin.clone(),
           callback_origins: vec![origin],
@@ -358,7 +358,12 @@ pub fn classify_top_level_url(spec: &ProviderSpec, url: &Url, allow_blank: bool)
   let Some(host) = url.host_str() else {
     return NavigationDecision::Deny;
   };
-  if host_matches(host, "accounts.google.com") {
+  if host_matches(host, "accounts.google.com")
+    && !spec
+      .allowed_hosts
+      .iter()
+      .any(|allowed| allowed == "*" || host_matches(host, allowed))
+  {
     return NavigationDecision::ExternalGoogleOAuth;
   }
   if spec

@@ -102,6 +102,7 @@ jobs:
       - name: Build Zenari Linux (.deb + .AppImage)
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
+          MUSEPRIME_REPORT_WEBHOOK_URL: ${{ secrets.MUSEPRIME_REPORT_WEBHOOK_URL }}
         run: npm run tauri -- build --bundles deb,appimage --config src-tauri/tauri.desktop.conf.json --ci
 
       - name: Collect & verify Linux packages

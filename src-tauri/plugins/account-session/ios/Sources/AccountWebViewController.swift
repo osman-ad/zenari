@@ -891,9 +891,11 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     config.allowsInlineMediaPlayback = true
     config.mediaTypesRequiringUserActionForPlayback = []
     config.preferences.javaScriptCanOpenWindowsAutomatically = true
+    let isWhatsAppDesktop = spec.entryUrl.lowercased().contains("web.whatsapp.com")
+      || spec.entryUrl.lowercased().contains("whatsapp.com")
     if #available(iOS 14.0, *) {
       config.defaultWebpagePreferences.allowsContentJavaScript = true
-      if UIDevice.current.userInterfaceIdiom == .pad {
+      if UIDevice.current.userInterfaceIdiom == .pad || isWhatsAppDesktop {
         config.defaultWebpagePreferences.preferredContentMode = .desktop
       }
     } else {
@@ -917,12 +919,59 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         WKUserScript(source: bridgeScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
       )
     }
+    if isWhatsAppDesktop && UIDevice.current.userInterfaceIdiom != .pad {
+      let waMobileFitJs = """
+        (() => {
+          try {
+            if (!(location.hostname || '').toLowerCase().includes('whatsapp.com')) return;
+            let meta = document.querySelector('meta[name="viewport"]');
+            if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; (document.head || document.documentElement).appendChild(meta); }
+            meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            document.documentElement.classList.add('mp-wa-mob');
+            if (!document.getElementById('__mp_wa_mobile_css__')) {
+              const st = document.createElement('style'); st.id = '__mp_wa_mobile_css__';
+              st.textContent = 'html.mp-wa-mob,html.mp-wa-mob body,html.mp-wa-mob #app,html.mp-wa-mob .app-wrapper-web,html.mp-wa-mob .two{min-width:0!important;width:100vw!important;max-width:100vw!important;overflow-x:hidden!important}html.mp-wa-mob .landing-wrapper,html.mp-wa-mob .landing-window,html.mp-wa-mob .landing-main{min-width:0!important;width:100%!important;max-width:100vw!important;padding:0 12px!important;box-sizing:border-box!important}html.mp-wa-mob .landing-main>div{flex-direction:column!important;align-items:center!important}html.mp-wa-mob canvas{max-width:82vw!important;height:auto!important}html.mp-wa-mob:not(.mp-wa-chat-open) #main,html.mp-wa-mob:not(.mp-wa-chat-open) [data-mp-wa-role="main-col"]{display:none!important}html.mp-wa-mob:not(.mp-wa-chat-open) #side,html.mp-wa-mob:not(.mp-wa-chat-open) [data-mp-wa-role="side-col"]{display:flex!important;width:100vw!important;max-width:100vw!important;min-width:0!important;flex:1 1 100%!important}html.mp-wa-mob.mp-wa-chat-open #side,html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="side-col"],html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="rail-col"]{display:none!important}html.mp-wa-mob.mp-wa-chat-open #main,html.mp-wa-mob.mp-wa-chat-open [data-mp-wa-role="main-col"]{display:flex!important;width:100vw!important;max-width:100vw!important;min-width:0!important;flex:1 1 100%!important}html.mp-wa-mob.mp-wa-chat-open #main header{padding-left:88px!important}#__mp_wa_back_btn__{display:none;position:fixed;top:9px;left:8px;z-index:2147483647;background:#00a884;color:#fff;border:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}html.mp-wa-mob.mp-wa-chat-open #__mp_wa_back_btn__{display:inline-flex}';
+              (document.head || document.documentElement).appendChild(st);
+            }
+            const tagPanes = () => {
+              const side = document.getElementById('side'); if (!side) return;
+              let col = side; while (col && col.parentElement && col.parentElement.children.length < 2) col = col.parentElement;
+              const container = col ? col.parentElement : null; if (!container) return;
+              const kids = Array.from(container.children);
+              for (const k of kids) {
+                if (k === col || k.contains(side)) k.setAttribute('data-mp-wa-role', 'side-col');
+                else if (k.querySelector('#main') || k === kids[kids.length - 1]) k.setAttribute('data-mp-wa-role', 'main-col');
+                else if (k.getBoundingClientRect().width <= 90) k.setAttribute('data-mp-wa-role', 'rail-col');
+              }
+            };
+            if (!document.getElementById('__mp_wa_back_btn__')) {
+              const b = document.createElement('button'); b.id = '__mp_wa_back_btn__'; b.type = 'button'; b.textContent = '← Chats';
+              b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); document.documentElement.classList.remove('mp-wa-chat-open'); });
+              (document.body || document.documentElement).appendChild(b);
+            }
+            document.addEventListener('click', (ev) => {
+              const t = ev.target;
+              if (t && t.closest && t.closest('#side') && (t.closest('#pane-side') || t.closest('[role="listitem"]') || t.closest('[role="row"]'))) {
+                setTimeout(() => { tagPanes(); if (document.getElementById('main')) document.documentElement.classList.add('mp-wa-chat-open'); }, 120);
+              }
+            }, true);
+            new MutationObserver(tagPanes).observe(document.documentElement, { childList: true, subtree: true });
+            tagPanes();
+          } catch (_) {}
+        })();
+      """
+      config.userContentController.addUserScript(
+        WKUserScript(source: waMobileFitJs, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+      )
+    }
 
     let wv = WKWebView(frame: .zero, configuration: config)
     wv.navigationDelegate = self
     wv.uiDelegate = self
     wv.allowsBackForwardNavigationGestures = true
-    wv.customUserAgent = Self.safariUserAgent
+    wv.customUserAgent = isWhatsAppDesktop
+      ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+      : Self.safariUserAgent
     wv.translatesAutoresizingMaskIntoConstraints = false
     contentContainer.addSubview(wv)
     NSLayoutConstraint.activate([

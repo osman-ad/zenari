@@ -161,6 +161,9 @@ const APP_COMMANDS: &[&str] = &[
   "pick_local_attachment_files",
   "stop_group_relay",
   "byok_chat_completion",
+  "submit_community_report",
+  "fetch_live_fix_status",
+  "fetch_live_prompt_vault",
 ];
 
 fn inject_local_build_env() {
@@ -236,6 +239,7 @@ fn main() {
     println!("cargo:rustc-link-lib=resolv");
   }
   println!("cargo:rustc-check-cfg=cfg(has_local_extensions)");
+  println!("cargo:rerun-if-env-changed=MUSEPRIME_REPORT_WEBHOOK_URL");
   println!("cargo:rerun-if-changed=src/extensions_local");
   println!("cargo:rerun-if-changed=src/extensions_local/mod.rs");
   println!("cargo:rerun-if-changed=src/extensions_local/commands.txt");

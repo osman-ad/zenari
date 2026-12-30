@@ -1173,13 +1173,13 @@ html[data-theme="dark"],
 /* Privacy PIN Lock Overlay & Modal */
 .ph-lock-overlay,
 .ph-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(env(safe-area-inset-top, 0px), 20px) 20px max(env(safe-area-inset-bottom, 0px), 20px);
   background: rgba(10, 22, 20, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -1423,6 +1423,30 @@ html[data-theme="dark"] .ph-ic-teal,
   border-color: var(--ph-accent);
 }
 .ph-relogin-btn:active {
+  transform: scale(0.92);
+}
+
+/* 1-Click Delete Account icon on account card */
+.ph-delete-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--ph-border);
+  background: var(--ph-surface-2);
+  color: var(--ph-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.ph-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.ph-delete-btn:active {
   transform: scale(0.92);
 }
 
@@ -2143,11 +2167,26 @@ html[data-theme="dark"] .ph-ic-teal,
   .pp-modal-wide,
   .pp-byok-shell {
     max-width: 100% !important;
-    max-height: 92vh;
+    max-height: calc(100dvh - 24px);
     height: auto;
+    border-radius: 20px;
+  }
+  .pp-modal-head {
+    padding: 14px 16px 10px;
+  }
+  .pp-tabs-row {
+    padding: 8px 16px 0;
+  }
+  .pp-modal-body {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .pp-modal-foot {
+    padding: 10px 14px 12px;
+    gap: 8px;
   }
   .pp-byok-shell {
-    height: 90vh;
+    height: calc(100dvh - 24px);
   }
   .pp-feature-grid,
   .pp-cfg-grid {
@@ -2156,4 +2195,129 @@ html[data-theme="dark"] .ph-ic-teal,
   .pp-msg {
     max-width: 96%;
   }
+}
+
+.pp-diag-details {
+  border: 1px solid var(--ph-border);
+  border-radius: 11px;
+  background: var(--ph-surface-2);
+  overflow: hidden;
+}
+.pp-diag-details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ph-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.pp-diag-details summary::-webkit-details-marker {
+  display: none;
+}
+.pp-diag-details[open] summary {
+  border-bottom: 1px solid var(--ph-border);
+}
+.pp-diag-details .pp-diag-pre {
+  margin: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0;
+}
+
+/* WhatsApp & Telegram brand badges + Live Fix Status Tracker cards */
+.ph-brand-whatsapp {
+  background: rgba(37, 211, 102, 0.16);
+  color: #16a34a;
+}
+html[data-theme="dark"] .ph-brand-whatsapp,
+:root.dark .ph-brand-whatsapp {
+  background: rgba(37, 211, 102, 0.22);
+  color: #4ade80;
+}
+.ph-brand-telegram {
+  background: rgba(0, 136, 204, 0.16);
+  color: #0284c7;
+}
+html[data-theme="dark"] .ph-brand-telegram,
+:root.dark .ph-brand-telegram {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+}
+
+.pp-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ph-text-muted);
+}
+
+.pp-fix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pp-fix-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--ph-surface-2);
+  border: 1px solid var(--ph-border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pp-fix-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pp-vault-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.pp-fix-title {
+  font-size: 13.2px;
+  font-weight: 700;
+  color: var(--ph-text);
+  line-height: 1.38;
+}
+
+.pp-fix-badge {
+  font-size: 11px;
+  font-weight: 750;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pp-fix-badge.is-fixed {
+  background: var(--ph-emerald-soft);
+  color: var(--ph-emerald);
+}
+.pp-fix-badge.is-wip {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--ph-amber);
+}
+.pp-fix-badge.is-planned {
+  background: var(--ph-accent-soft);
+  color: var(--ph-accent);
+}
+
+.pp-fix-note {
+  font-size: 12px;
+  color: var(--ph-text-muted);
+  line-height: 1.48;
 }

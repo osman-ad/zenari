@@ -75,6 +75,7 @@ import {
   renderPrivacyLockOverlay,
   renderPrivacyPinModal,
   renderProviderBrandBadge,
+  setBroadcastPromptDraft,
   type PrimeSitePreset,
 } from "./prime_hub";
 import {
@@ -4567,12 +4568,6 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                </button>`
             : ""
         }
-        <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("Community")}" type="button">
-          ${ICON_COMMUNITY}
-        </button>
-        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
-          ${ICON_SPONSOR}
-        </button>
         <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
           ${ICON_SETTINGS}
           ${state.globalShortcutError || updateState.result?.hasUpdate ? `<span class="warn-dot" aria-hidden="true"></span>` : ""}
@@ -4746,17 +4741,6 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="glass-seg-btn icon-pill ${themeMode === "dark" ? "active" : ""}" data-appearance-theme="dark" title="${tHtml("夜晚")}" type="button">${ICON_THEME_DARK}</button>
           <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("跟随系统")}" type="button">${ICON_THEME_SYSTEM}</button>
         </div>
-        ${(() => {
-          const acct = state.cloudAccount;
-          const loggedIn = Boolean(acct?.loggedIn);
-          const acctName = acct?.username?.trim() || "";
-          const initial = acctName ? acctName[0].toUpperCase() : "U";
-          const isPro = isEffectiveAccountPro(state);
-          if (!loggedIn) {
-            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册Zenari账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
-          }
-          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理Zenari账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
-        })()}
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active${updateState.outcomeStatus === "staged_for_next_launch" ? " update-staged-chip" : ""}" title="${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Update downloaded, installs next launch" : "发现新版本")}" type="button">${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Ready for next launch" : "更新")}</button>` : ""}
         ${winControls}
@@ -11961,11 +11945,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       }
     }
     const quickCmds: Array<{ label: string; tag: string; action: string }> = [
-      { label: state.cloudAccount?.loggedIn ? t("管理Zenari账号与设备") : t("登录 / 注册Zenari账号"), tag: t("账号"), action: "open-account" },
       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
-      { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
-      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
     ];
     for (const qc of quickCmds) {
       if (!q || qc.label.toLowerCase().includes(q)) {
@@ -13081,49 +13062,17 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
     </div>
     <div class="mobile-im-scroll">
       <div class="me-scroll-content">
-        ${(() => {
-          const acct = state.cloudAccount;
-          const loggedIn = Boolean(acct?.loggedIn);
-          const acctName = acct?.username?.trim() || "";
-          const initial = acctName ? acctName[0].toUpperCase() : "D";
-          const isPro = isEffectiveAccountPro(state);
-          const showProUi = shouldShowProAccountUi(state);
-          const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
-          const expLabel = formatAccountExpiryLabel(expMs);
-          if (!loggedIn) {
-            return `
-              <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
-                ${renderAppLogoSvg("me-profile-logo")}
-                <div class="me-profile-meta">
-                  <div class="me-profile-name">${tHtml("登录 / 注册Zenari账号")}</div>
-                  <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
-                </div>
-                <span class="me-login-cta">${tHtml("登录")}</span>
-              </button>
-            `;
-          }
-          return `
-            <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
-              <div class="me-profile-avatar">${escapeHtml(initial)}</div>
-              <div class="me-profile-meta">
-                <div class="me-profile-title-row">
-                  <span class="me-profile-name">${escapeHtml(acctName)}</span>
-                  ${
-                    showProUi
-                      ? `<span class="account-pro-badge ${isPro ? "is-pro" : "is-free"}">${isPro ? "PRO" : tHtml("免费版")}</span>`
-                      : ""
-                  }
-                </div>
-                <div class="me-profile-sub">${
-                  showProUi && isPro && expLabel
-                    ? tHtml("Pro 到期：{0} · {1} 个 AI 账号", expLabel, state.accounts.length)
-                    : tHtml("{0} · {1} 个账号 · {2} 个群聊", acct?.isOfficial ? t("官方服务") : t("自建服务"), state.accounts.length, state.groupChats.length)
-                }</div>
-              </div>
-              <span class="me-cell-arrow">›</span>
-            </button>
-          `;
-        })()}
+        <button class="me-profile-card is-clickable" data-ph-action="open-security" type="button">
+          ${renderAppLogoSvg("me-profile-logo")}
+          <div class="me-profile-meta">
+            <div class="me-profile-title-row">
+              <span class="me-profile-name">Zenari</span>
+              <span class="account-pro-badge is-pro">∞ Free &amp; Open Source</span>
+            </div>
+            <div class="me-profile-sub">${state.accounts.length} AI accounts · ${state.groupChats.length} groups · 100% Local-First (No Login Needed)</div>
+          </div>
+          <span class="me-cell-arrow">›</span>
+        </button>
 
         <div class="me-section-title">${tHtml("账号与协作")}</div>
         <div class="me-section">
@@ -13134,6 +13083,31 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
               <span class="me-cell-sub">${isPrivacyPinEnabled() ? "Active · 4-digit PIN protects your AI sessions" : "Protect all logged-in AI accounts with a local PIN"}</span>
             </span>
             <span class="me-cell-val">${isPrivacyPinEnabled() ? "On" : "Off"}</span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <button class="me-cell" data-ph-action="open-bug" type="button">
+            <span class="me-cell-icon" style="font-size:17px;">🐞</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">Report Bug &amp; Live Fix Status</span>
+              <span class="me-cell-sub">Send directly to developer (no login) or track daily fixes</span>
+            </span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <button class="me-cell" data-ph-action="open-vault" type="button">
+            <span class="me-cell-icon" style="font-size:17px;">✨</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">Live Prompt &amp; Skill Vault</span>
+              <span class="me-cell-sub">Viral Cartoon prompts &amp; AI skills auto-updated live</span>
+            </span>
+            <span class="me-cell-val">Live</span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <button class="me-cell" data-ph-action="open-backup" type="button">
+            <span class="me-cell-icon" style="font-size:17px;">💾</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">1-Tap Backup &amp; Restore</span>
+              <span class="me-cell-sub">Save or restore all accounts &amp; sessions encrypted locally</span>
+            </span>
             <span class="me-cell-arrow">›</span>
           </button>
           <button id="open-dashboard-btn" class="me-cell" type="button">
@@ -13262,22 +13236,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
               <span class="me-cell-label">${tHtml("检查更新")}</span>
             </span>
             ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="community-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_COMMUNITY}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("AI 交流群")}</span>
-              <span class="me-cell-sub">${tHtml("Community")}</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="sponsor-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
-              <span class="me-cell-sub">${tHtml("Sponsor")}</span>
-            </span>
             <span class="me-cell-arrow">›</span>
           </button>
         </div>
@@ -17632,6 +17590,22 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       syncDesktopOverlayActive();
       rerenderPreservingScroll();
     },
+    openVaultModal: () => {
+      openPrimeProModal("vault");
+      syncDesktopOverlayActive();
+      rerenderPreservingScroll();
+    },
+    openBackupModal: () => {
+      openPrimeProModal("backup");
+      syncDesktopOverlayActive();
+      rerenderPreservingScroll();
+    },
+    deleteAccount: async (pid: string, uuid: string) => {
+      const acc = state.accounts.find((a) => a.providerId === pid && a.uuid === uuid);
+      if (acc) {
+        await setModal({ kind: "remove", account: acc });
+      }
+    },
   });
 
   bindPrimeProEvents(state, {
@@ -17656,6 +17630,26 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         pinned: false,
         sourceLabel: "Zenari API Studio",
       });
+    },
+    savePromptTemplate: async (title: string, shortcut: string, content: string) => {
+      await callCommand("save_prompt_template", {
+        id: null,
+        shortcut,
+        title,
+        content,
+      });
+    },
+    usePromptInBroadcast: (prompt: string) => {
+      setBroadcastPromptDraft(prompt);
+      if (isMobilePlatform(state.platform)) {
+        mobileTab = "broadcast";
+      } else {
+        changeDesktopTab("broadcast");
+      }
+      rerenderPreservingScroll();
+    },
+    refreshState: async () => {
+      await callCommand("get_manager_state");
     },
     openPrivacyLock: () => {
       openPrivacyLockModal();

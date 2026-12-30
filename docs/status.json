@@ -1,0 +1,102 @@
+{
+  "updatedAt": "2026-12-29",
+  "latestVersion": "v0.9.18",
+  "items": [
+    {
+      "id": "live-prompt-skill-vault",
+      "title": "Live Push Prompt & Skill Vault (Cartoon, Reels & AI Skills)",
+      "status": "fixed",
+      "version": "v0.9.18",
+      "note": "New viral Cartoon prompts, Reels scripts & AI skills push live directly inside MusePrime without needing app updates. Copy, Broadcast, or Save offline in 1 tap.",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "whatsapp-mobile-fit-and-delete",
+      "title": "WhatsApp Web Mobile-Fit Mode & 1-Tap Account Delete",
+      "status": "fixed",
+      "version": "v0.9.18",
+      "note": "WhatsApp Web now fits mobile screens cleanly like Telegram Web without redirecting to Download App, plus 1-tap Delete button on every Home account card.",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "bug-report-ui-and-backup",
+      "title": "Fixed Mobile Bug Report Send Button + 1-Tap Encrypted Backup & Cleaner UI",
+      "status": "fixed",
+      "version": "v0.9.18",
+      "note": "Fixed bottom nav bar overlapping the Bug Report Send button on Android, added 1-tap encrypted Workspace Backup/Restore, and removed clutter.",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "fedora-wayland-appimage",
+      "title": "Linux / Fedora Wayland AppImage Blank Gray Screen After Adding Account",
+      "status": "fixed",
+      "version": "v0.9.17",
+      "note": "Auto-configured WebKitGTK DMA-BUF/compositing guards & XWayland fallback on Linux before GTK startup so Fedora & Wayland AppImage child views never freeze on a blank screen.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "remove-unused-login-ui",
+      "title": "Removed Unused App-Level Sign In Option from Settings & Topbar",
+      "status": "fixed",
+      "version": "v0.9.17",
+      "note": "MusePrime is 100% local-first with no account login required. Replaced the unused Sign In card in Settings with a clean local-first badge and quick Report Bug shortcut.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "wa-desktop-mode",
+      "title": "Unlimited WhatsApp Web & 1-Tap Desktop Mode Toggle on Mobile",
+      "status": "fixed",
+      "version": "v0.9.16",
+      "note": "WhatsApp Web now auto-enables Desktop Mode for QR login on Android & iOS, plus a PC/Mob toggle button on every account toolbar.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "direct-report-tracker",
+      "title": "Direct In-App Bug Report & Live Fix Status Tracker",
+      "status": "fixed",
+      "version": "v0.9.16",
+      "note": "Send bug reports or feature ideas straight from inside MusePrime without needing a GitHub account, and track live fix progress here.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "desktop-google-oauth",
+      "title": "ChatGPT / Gemini / Claude Google Login Opening Chrome/Brave",
+      "status": "fixed",
+      "version": "v0.9.15",
+      "note": "Fixed desktop Google Sign-In staying inside MusePrime instead of opening an external browser.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "android-media-upload",
+      "title": "Android Muse Photo & Video Upload Picker",
+      "status": "fixed",
+      "version": "v0.9.15",
+      "note": "Enabled WebView content URI access and Samsung Gallery / Google Photos normalized file picker.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "generated-file-downloads",
+      "title": "Downloading AI-Generated Files (Images, PDFs, Videos, DOCX)",
+      "status": "fixed",
+      "version": "v0.9.15",
+      "note": "Fixed Android & Desktop generated file downloads from signed cloud URLs and saved images into Pictures/MusePrime.",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "macos-universal-dmg",
+      "title": "Official macOS Universal (.dmg) & Linux Account Switching",
+      "status": "fixed",
+      "version": "v0.9.14",
+      "note": "Shipped native macOS Universal (M1–M4 + Intel) DMG, BYOK API Studio, and fixed Linux WebKitGTK account switching.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "scheduled-prompts",
+      "title": "Cloud-Free Encrypted Backup Export/Import Wizard",
+      "status": "planned",
+      "version": "Next",
+      "note": "1-tap encrypted workspace backup file to move all accounts between devices easily.",
+      "date": "2026-12-28"
+    }
+  ]
+}

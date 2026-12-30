@@ -1379,18 +1379,22 @@ impl SessionManager {
       let ql = q.to_ascii_lowercase();
       if ql.contains("response-content-disposition=")
         || ql.contains("content-disposition=")
+        || ql.contains("rscd=")
         || ql.contains("download=")
         || ql.contains("filename=")
         || ql.contains("attachment")
         || ql.contains("dl=1")
+        || ql.contains("media_grant=")
         || ql.contains("x-amz-signature=")
         || ql.contains("x-goog-signature=")
         || ql.contains("ossaccesskeyid=")
+        || (ql.contains("sig=") && ql.contains("sv="))
       {
         return true;
       }
     }
-    false
+    let path_low = url.path().to_ascii_lowercase();
+    path_low.contains("/media/raw/") || path_low.contains("/fs/raw/")
   }
 
   #[cfg(desktop)]

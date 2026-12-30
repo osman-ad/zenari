@@ -91,6 +91,7 @@ jobs:
           CI: "true"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
           CARGO_PROFILE_RELEASE_LTO: "false"
+          MUSEPRIME_REPORT_WEBHOOK_URL: ${{ secrets.MUSEPRIME_REPORT_WEBHOOK_URL }}
         run: |
           set -euo pipefail
           npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
