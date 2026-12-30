@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { escapeHtml, getLanguage, setLanguage, t, tBackend, tHtml } from "./i18n";
+import { renderZenariAccountTab } from "./zenari_account";
 
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
   const raw = prov?.name ?? "";
@@ -438,7 +439,7 @@ async function refreshProxyHealth(providerId: ProviderId): Promise<void> {
 
 const ICON_PROXY_STATUS = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M2.3 8h11.4"/><path d="M8 2a8.6 8.6 0 0 1 2.4 6A8.6 8.6 0 0 1 8 14a8.6 8.6 0 0 1-2.4-6A8.6 8.6 0 0 1 8 2z"/></svg>`;
 
-type SettingsTab = "general" | "appearance" | "automation" | "notifications" | "integrations" | "network" | "passwords";
+type SettingsTab = "account" | "general" | "appearance" | "automation" | "notifications" | "integrations" | "network" | "passwords";
 
 type ModalMode =
   | { kind: "none" }
@@ -8889,6 +8890,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const isMobile = isMobilePlatform(state.platform);
     const supportsProxy = supportsAccountProxy(state.platform);
     const settingsTabs: Array<{ id: SettingsTab; label: string }> = [
+      { id: "account" as const, label: t("Zenari account") },
       { id: "general", label: t("常规") },
       { id: "appearance", label: t("外观") },
       { id: "automation", label: t("智能与保活") },
@@ -9549,6 +9551,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         ? integrationsTabHtml
         : activeTab === "network"
         ? networkTabHtml
+        : activeTab === "account"
+        ? renderZenariAccountTab()
         : generalTabHtml;
 
     const activeTabObj = settingsTabs.find((tb) => tb.id === activeTab) ?? settingsTabs[0];
