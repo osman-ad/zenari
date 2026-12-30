@@ -2143,6 +2143,28 @@ function customProviderBadgeColor(providerId: string): string {
   return palette[hash % palette.length];
 }
 
+const PROVIDER_SIGNUP_BY_HOST: Record<string, string> = {
+  "claude.ai": "https://claude.ai/signup",
+  "gemini.google.com": "https://accounts.google.com/signup",
+  "chat.deepseek.com": "https://chat.deepseek.com/sign_up",
+  "grok.com": "https://accounts.x.ai/sign-up",
+  "www.perplexity.ai": "https://www.perplexity.ai/signup",
+  "copilot.microsoft.com": "https://signup.live.com/",
+  "chat.mistral.ai": "https://auth.mistral.ai/ui/registration",
+  "manus.im": "https://manus.im/sign-up",
+};
+
+function providerSignupUrl(prov: ProviderInfo | null | undefined): string {
+  if (!prov) return "";
+  let host = "";
+  try {
+    host = new URL(prov.entryUrl).host;
+  } catch {
+    host = "";
+  }
+  return (host && PROVIDER_SIGNUP_BY_HOST[host]) || prov.entryUrl || "";
+}
+
 function findBestAvailableAccount(
   state: ManagerSnapshot,
   providerId: string,
@@ -9806,6 +9828,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <label class="modal-desc" for="modal-alias-input">${tHtml("Account name (optional)")}</label>
             <input id="modal-alias-input" class="modal-input" maxlength="60" placeholder="${aliasPlaceholder}" aria-label="${tHtml("备注名称")}" value="${escapeHtml(modal.draft)}" ${saving ? "disabled" : ""} />
             ${creating ? `<div class="modal-hint" style="margin-top:6px;">${tHtml("Just enter a name (or leave blank) and click Create and open to sign in. Everything below is optional.")}</div>` : ""}
+            ${creating ? `<div class="modal-hint" style="margin-top:4px;">${tHtml("New to")} ${escapeHtml(localizeProviderShortName(targetProvider))}? <a href="#" id="modal-signup-link" class="ph-signup-link">${tHtml("Create a free account")}</a> ${tHtml("first, then click Create and open to sign in.")}</div>` : ""}
           ` : ""}
           ${cookieInfo ? `<div class="cookie-detail-box ${cookieInfo.tone}" title="${escapeHtml(cookieInfo.tooltip)}"><span class="cookie-expiry-dot"></span><span>${escapeHtml(cookieInfo.detailText)}</span></div>` : ""}
           ${isBatch ? `
@@ -26795,6 +26818,15 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     await closeCurrentModal();
   };
   document.querySelector("#modal-cancel-btn")?.addEventListener("click", handleCloseModalClick);
+
+  document.querySelector<HTMLAnchorElement>("#modal-signup-link")?.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const m = modal;
+    if (m.kind !== "add") return;
+    const prov = state.providers.find((p) => p.id === m.providerId) ?? null;
+    const url = providerSignupUrl(prov);
+    if (url) void invoke("open_external_url", { url }).catch(() => {});
+  });
   document.querySelector("#settings-close-x-btn")?.addEventListener("click", handleCloseModalClick);
   document.querySelector("#sync-close-x-btn")?.addEventListener("click", handleCloseModalClick);
 

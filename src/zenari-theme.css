@@ -474,3 +474,13 @@ body {
 .vault-error {
   color: #a04b3a;
 }
+
+/* Account signup helper link (add-account modal) */
+.ph-signup-link {
+  color: var(--accent, #4a9d7f);
+  text-decoration: none;
+  font-weight: 600;
+}
+.ph-signup-link:hover {
+  text-decoration: underline;
+}
