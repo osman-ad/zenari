@@ -4728,7 +4728,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="lg-topbar-chip ${desktopTab === "compare" ? "active" : ""}" data-desktop-tab="compare" type="button">Compare</button>
           <button class="lg-topbar-chip" data-ph-action="open-byok" type="button">API Studio</button>
           <button class="lg-topbar-chip ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" type="button">${tHtml("通讯录")}</button>
-          <button class="lg-topbar-chip ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" type="button">${tHtml("代理池")}</button>
+          <button class="lg-topbar-chip ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" type="button">${tHtml("Connections")}</button>
           <button class="lg-topbar-chip ${desktopTab === "notes" ? "active" : ""}" data-desktop-tab="notes" type="button">${tHtml("笔记本")}</button>
           ${extTabsHtml}
           ${splitModeControlHtml}
@@ -5495,16 +5495,16 @@ function renderDesktopPoolsTab(state: ManagerSnapshot, query: string): string {
     <div class="wx-pools-col">
       <div class="wx-pools-head-card">
         <div>
-          <div class="wx-pools-title">${tHtml("全局代理池")}</div>
-          <div class="wx-pools-sub">${tHtml("共 {0} 个代理池 · 自动健康检查与轮询隔离", pools.length)}</div>
+          <div class="wx-pools-title">${tHtml("Connections")}</div>
+          <div class="wx-pools-sub">${tHtml("{0} pools · checked in the background, each account keeps its own lane", pools.length)}</div>
         </div>
-        <button id="proxy-pool-btn" class="wx-pill-btn primary" type="button">${tHtml("管理代理池")}</button>
+        <button id="proxy-pool-btn" class="wx-pill-btn primary" type="button">${tHtml("Manage pools")}</button>
       </div>
       ${
         filtered.length === 0
           ? `<div class="wx-empty-col">
-               <div class="wx-empty-text">${q ? t("未找到匹配的代理池") : t("尚未创建代理池")}</div>
-               <button class="wx-pill-btn primary" data-desktop-quick-action="proxy-pool-create" type="button">${tHtml("+ 新建代理池")}</button>
+               <div class="wx-empty-text">${q ? t("No pools match your search") : t("No pools yet")}</div>
+               <button class="wx-pill-btn primary" data-desktop-quick-action="proxy-pool-create" type="button">${tHtml("+ New pool")}</button>
              </div>`
           : `<div class="wx-pool-list">
               ${filtered
@@ -5516,11 +5516,11 @@ function renderDesktopPoolsTab(state: ManagerSnapshot, query: string): string {
                     <div class="wx-pool-card" data-edit-proxy-pool-id="${escapeHtml(pool.id)}">
                       <div class="wx-pool-card-top">
                         <span class="wx-pool-name">${escapeHtml(pool.name)}</span>
-                        <span class="wx-brand-tag">${tHtml("{0} 节点{1}", totalNodes, subCount > 0 ? t(" · 含订阅") : "")}</span>
+                        <span class="wx-brand-tag">${tHtml("{0} nodes{1}", totalNodes, subCount > 0 ? t(" · with subscription") : "")}</span>
                       </div>
                       <div class="wx-pool-meta">
-                        <span>${tHtml("时区: {0}", escapeHtml(pool.timezone || t("跟随系统")))}</span>
-                        <span>${tHtml("已绑 {0} 账号", bound.length)}</span>
+                        <span>${tHtml("Time zone: {0}", escapeHtml(pool.timezone || t("跟随系统")))}</span>
+                        <span>${tHtml("{0} accounts on this pool", bound.length)}</span>
                       </div>
                       ${
                         bound.length > 0
@@ -9381,10 +9381,10 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       ${supportsProxy ? `
       <div class="setting-field">
         <div class="setting-field-head">
-          <span class="modal-desc">${tHtml("多账号独立代理池（路由器模式）")}</span>
-          <button id="settings-open-proxy-pool-btn" class="btn mini-test-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("管理代理池 ({0})", (state.proxyPools ?? []).length)}</button>
+          <span class="modal-desc">${tHtml("Per-account connections")}</span>
+          <button id="settings-open-proxy-pool-btn" class="btn mini-test-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("Manage pools ({0})", (state.proxyPools ?? []).length)}</button>
         </div>
-        <div class="modal-hint">${tHtml("也可在账号列表顶部工具栏直接点击「代理池」，支持 HTTP / SOCKS5（含账密）与故障自动切换。")}</div>
+        <div class="modal-hint">${tHtml("You can also manage pools from the top bar. HTTP / SOCKS5 are supported, with automatic failover when a node goes down.")}</div>
       </div>
       ` : ""}
       ${!isMobile ? `
