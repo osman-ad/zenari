@@ -71,6 +71,7 @@ impl SessionManager {
     raw_proxy_pool_id: Option<&str>,
     raw_proxy_pool_node_id: Option<&str>,
     proxy_via_relay: Option<bool>,
+    raw_start_url: Option<&str>,
   ) -> Result<ManagerSnapshot, String> {
     let (snap_opt, _, _, _) = self
       .add_account_inner(
@@ -83,6 +84,7 @@ impl SessionManager {
         raw_proxy_pool_id,
         raw_proxy_pool_node_id,
         proxy_via_relay,
+        raw_start_url,
         true,
       )
       .await?;
@@ -102,6 +104,7 @@ impl SessionManager {
     raw_proxy_pool_id: Option<&str>,
     raw_proxy_pool_node_id: Option<&str>,
     proxy_via_relay: Option<bool>,
+    raw_start_url: Option<&str>,
     switch_and_sync: bool,
   ) -> Result<(Option<ManagerSnapshot>, AccountKey, String, bool), String> {
     let provider_id = ProviderId::parse(raw_provider).ok_or_else(|| "无效的服务标识".to_string())?;
@@ -151,6 +154,16 @@ impl SessionManager {
       && proxy_via_relay.unwrap_or(false);
     let timezone = platform::parse_account_timezone(raw_timezone.unwrap_or_default())?;
     let mut proxy_raw = proxy_url.clone().unwrap_or_default();
+    let start_url_clean = match raw_start_url.map(str::trim).filter(|s| !s.is_empty()) {
+      Some(raw) => Some(
+        Url::parse(raw)
+          .ok()
+          .filter(|u| u.scheme() == "https" || u.scheme() == "http")
+          .map(|u| u.to_string())
+          .ok_or_else(|| "注册入口地址无效".to_string())?,
+      ),
+      None => None,
+    };
 
     let cookie_raw_opt = raw_cookies
       .map(|s| s.trim())
@@ -249,6 +262,13 @@ impl SessionManager {
       let dir = locked.app_data_dir.join("profiles").join(&uuid);
       (AccountKey { provider_id, uuid }, dir)
     };
+
+    if let Some(start_url) = start_url_clean {
+      let mut locked = self.inner.lock().await;
+      locked
+        .pending_open_urls
+        .insert(created_key.clone(), start_url);
+    }
 
     let needs_singbox_sync = effective_via_relay || clean_pool_id.is_some();
     if needs_singbox_sync {
