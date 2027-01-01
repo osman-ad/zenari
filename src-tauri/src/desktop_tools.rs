@@ -238,7 +238,7 @@ pub fn build_desktop_control_prompt_with_hosts(
   format!(
     "[Desktop control protocol]\n\
 {host_section}\n\
-Important: never end with just words like "let me take a look". Whenever the user asks to view or operate the computer, output a ```diehao-desktop code block directly in this reply; otherwise Zenari will not run any tool.\n\
+Important: never end with just words like \"let me take a look\". Whenever the user asks to view or operate the computer, output a ```diehao-desktop code block directly in this reply; otherwise Zenari will not run any tool.\n\
 For listing directories or reading/writing files, prefer desktop_file; use desktop_shell matching the target system only when necessary.\n\
 You are connected to the user-authorized Zenari desktop controller; use it only when the user clearly asks to view or operate the computer. To call tools, output one or more ```diehao-desktop blocks in your reply (each block holds JSON: an object or an array of objects); the system runs them and returns results/screenshots so you can continue. Do not output these blocks for ordinary Q&A.\n\
 Non-intrusive first:\n\
@@ -1359,7 +1359,7 @@ pub fn summarize_tool_call(name: &str, args: &Value) -> String {
           .chars()
           .take(40)
           .collect();
-        format!("Type "{text}"")
+        format!("Type \"{text}\"")
       }
     }
     "desktop_clipboard" => {
@@ -1375,7 +1375,7 @@ pub fn summarize_tool_call(name: &str, args: &Value) -> String {
           .chars()
           .take(40)
           .collect();
-        format!("Copy to clipboard: "{text}"")
+        format!("Copy to clipboard: \"{text}\"")
       } else {
         "Read clipboard".to_string()
       }
@@ -1443,7 +1443,7 @@ pub fn evaluate_app_guard(
     }
     if (!name_l.is_empty() && name_l.contains(&b)) || (!id_l.is_empty() && id_l.contains(&b)) {
       return Err(format!(
-        "Foreground app "{app_name}" ({app_id}) is on the block list ({blocked}); control blocked"
+        "Foreground app \"{app_name}\" ({app_id}) is on the block list ({blocked}); control blocked"
       ));
     }
   }
@@ -1459,7 +1459,7 @@ pub fn evaluate_app_guard(
     });
     if !matched {
       return Err(format!(
-        "Foreground app "{app_name}" ({app_id}) is not on the allow list; control blocked"
+        "Foreground app \"{app_name}\" ({app_id}) is not on the allow list; control blocked"
       ));
     }
   }

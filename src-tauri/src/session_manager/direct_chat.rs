@@ -1472,7 +1472,7 @@ impl SessionManager {
             return Err("The target PC's heartbeat timed out; make sure Zenari stays running on it".to_string());
           }
           if !host.remote_control_enabled {
-            return Err("The target PC has not enabled "Allow remote control" in Settings yet".to_string());
+            return Err("The target PC has not enabled \"Allow remote control\" in Settings yet".to_string());
           }
           if atts.iter().any(|a| {
             a.local_path
@@ -3365,7 +3365,7 @@ impl SessionManager {
             return Err("The target PC's heartbeat timed out; make sure Zenari stays running on it".to_string());
           }
           if !host.remote_control_enabled {
-            return Err("The target PC has not enabled "Allow remote control" in Settings yet".to_string());
+            return Err("The target PC has not enabled \"Allow remote control\" in Settings yet".to_string());
           }
         }
         (None, None, ext_opt, brain_targets, target_dev)
