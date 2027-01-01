@@ -2,7 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { escapeHtml, getLanguage, setLanguage, t, tBackend, tHtml } from "./i18n";
-import { renderZenariAccountTab } from "./zenari_account";
+import { getZenariSession, renderZenariAccountTab } from "./zenari_account";
 
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
   const raw = prov?.name ?? "";
@@ -4746,6 +4746,12 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="glass-seg-btn icon-pill ${themeMode === "dark" ? "active" : ""}" data-appearance-theme="dark" title="${tHtml("夜晚")}" type="button">${ICON_THEME_DARK}</button>
           <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("跟随系统")}" type="button">${ICON_THEME_SYSTEM}</button>
         </div>
+        ${(() => {
+          const zenariAcct = getZenariSession();
+          return zenariAcct
+            ? `<button id="zenari-account-pill-btn" class="glass-account-pill" title="Zenari account: ${escapeHtml(zenariAcct.email)}" type="button"><span class="glass-account-avatar">${escapeHtml((zenariAcct.email[0] ?? "Z").toUpperCase())}</span><span class="glass-account-name">${escapeHtml(zenariAcct.email)}</span></button>`
+            : `<button id="zenari-account-pill-btn" class="glass-account-pill" title="Sign in or create a Zenari account" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>Sign In</span></button>`;
+        })()}
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active${updateState.outcomeStatus === "staged_for_next_launch" ? " update-staged-chip" : ""}" title="${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Update downloaded, installs next launch" : "发现新版本")}" type="button">${tHtml(updateState.outcomeStatus === "staged_for_next_launch" ? "Ready for next launch" : "更新")}</button>` : ""}
         ${winControls}
@@ -20718,6 +20724,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector("#settings-btn")?.addEventListener("click", () => {
     void openSettingsModal();
+  });
+  document.querySelector("#zenari-account-pill-btn")?.addEventListener("click", () => {
+    void openSettingsModal("account");
   });
   document.querySelectorAll<HTMLElement>("[data-open-im-settings]").forEach((btn) => {
     btn.addEventListener("click", () => {
