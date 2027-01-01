@@ -931,7 +931,7 @@ impl SessionManager {
       return Err("Gemini 仅支持原生协议模式（避免 Google WebView 风控）".to_string());
     }
     if provider_id.is_xiaodou() && !enabled && !cfg!(desktop) {
-      return Err("小豆网页模式仅支持桌面端".to_string());
+      return Err("Web mode is desktop-only".to_string());
     }
     let key = AccountKey {
       provider_id: provider_id.clone(),
@@ -1459,31 +1459,31 @@ impl SessionManager {
             || w.auth_token.trim().is_empty()
             || !locked.self_hosted_sync_status.connected
           {
-            return Err("请先登录并连接自建实时同步，再向远程电脑发送指令".to_string());
+            return Err("Sign in and connect self-hosted sync first before sending commands to a remote PC".to_string());
           }
           if !crate::extensions::is_remote_control_sync_allowed(&w.url) {
-            return Err("自建同步服务不支持远程指令控制电脑，请使用官方 Pro 同步服务".to_string());
+            return Err("Self-hosted sync does not support remote PC control; use the official Pro sync service".to_string());
           }
           let now_check = now_ms();
           let Some(host) = locked.remote_hosts.get(target_id) else {
-            return Err("目标电脑当前离线，请确认电脑端Zenari已启动并连接同步".to_string());
+            return Err("The target PC is offline; make sure Zenari is running on it and connected to sync".to_string());
           };
           if now_check.saturating_sub(host.last_seen_ms) > 120_000 {
-            return Err("目标电脑心跳已超时，请确认电脑端Zenari保持运行".to_string());
+            return Err("The target PC's heartbeat timed out; make sure Zenari stays running on it".to_string());
           }
           if !host.remote_control_enabled {
-            return Err("目标电脑尚未在设置中开启「允许远程控制」".to_string());
+            return Err("The target PC has not enabled "Allow remote control" in Settings yet".to_string());
           }
           if atts.iter().any(|a| {
             a.local_path
               .as_deref()
               .is_some_and(|p| !p.trim().is_empty())
           }) {
-            return Err("远程控电脑任务暂不支持纯本地路径附件，请重新选择 50MB 以内的文件发送".to_string());
+            return Err("Remote PC control does not support local-path attachments yet; pick a file within 50MB to send".to_string());
           }
           let total_b64: usize = atts.iter().map(|a| a.data_base64.len()).sum();
           if total_b64 > 1_200_000 {
-            return Err("远程控电脑单次附件请控制在 900KB 以内".to_string());
+            return Err("Keep remote PC-control attachments within 900KB".to_string());
           }
         }
         (alias, None, None, ext_opt, brain_targets, None, target_dev)
@@ -1572,7 +1572,7 @@ impl SessionManager {
         targets: Vec::new(),
         error: None,
         stage_label: Some(if remote_target_dev.is_some() {
-          "已发送至远程电脑执行…".to_string()
+          "Sent to the remote PC…".to_string()
         } else {
           "思考中…".to_string()
         }),
@@ -1844,9 +1844,9 @@ impl SessionManager {
             let uuid_ap = channel_key.uuid.clone();
             let mid_ap = assistant_msg_id.to_string();
             let loop_sys = if include_desktop_tools {
-              "你是运行在多智能体管理台中的直连单聊助手，可使用桌面工具协助用户操作电脑，并用清晰结构化的中文回复结果。"
+              "You are the direct one-to-one assistant running in Zenari's multi-agent console. Use the desktop tools to help the user operate this computer, and reply in clear, structured English."
             } else {
-              "你是运行在多智能体管理台中的直连单聊助手，可直接调用已接入的 MCP 扩展工具协助用户完成任务，并用清晰结构化的中文回复结果。"
+              "You are the direct one-to-one assistant running in Zenari's multi-agent console. Use the attached MCP extension tools to help the user finish the task, and reply in clear, structured English."
             };
             let loop_res = crate::group_transport::execute_openai_computer_use_loop(
               ext,
@@ -2313,7 +2313,7 @@ impl SessionManager {
                     uuid: account.uuid.clone(),
                   };
                   let proto_prompt = if let Some(ref prefix) = cu_prefix_for_proto {
-                    let is_desktop_followup = base_prompt.contains("[本机桌面控制执行结果]");
+                    let is_desktop_followup = base_prompt.contains("[Local desktop control result]");
                     if !is_desktop_followup {
                       crate::desktop_tools::reset_chat_desktop_session(&brain_chat_key);
                     }
@@ -3352,20 +3352,20 @@ impl SessionManager {
             || w.auth_token.trim().is_empty()
             || !locked.self_hosted_sync_status.connected
           {
-            return Err("请先登录并连接自建实时同步，再向远程电脑发送指令".to_string());
+            return Err("Sign in and connect self-hosted sync first before sending commands to a remote PC".to_string());
           }
           if !crate::extensions::is_remote_control_sync_allowed(&w.url) {
-            return Err("自建同步服务不支持远程指令控制电脑，请使用官方 Pro 同步服务".to_string());
+            return Err("Self-hosted sync does not support remote PC control; use the official Pro sync service".to_string());
           }
           let now_check = now_ms();
           let Some(host) = locked.remote_hosts.get(target_id) else {
-            return Err("目标电脑当前离线，请确认电脑端Zenari已启动并连接同步".to_string());
+            return Err("The target PC is offline; make sure Zenari is running on it and connected to sync".to_string());
           };
           if now_check.saturating_sub(host.last_seen_ms) > 120_000 {
-            return Err("目标电脑心跳已超时，请确认电脑端Zenari保持运行".to_string());
+            return Err("The target PC's heartbeat timed out; make sure Zenari stays running on it".to_string());
           }
           if !host.remote_control_enabled {
-            return Err("目标电脑尚未在设置中开启「允许远程控制」".to_string());
+            return Err("The target PC has not enabled "Allow remote control" in Settings yet".to_string());
           }
         }
         (None, None, ext_opt, brain_targets, target_dev)
@@ -3517,11 +3517,11 @@ impl SessionManager {
       }
       if remote_target_dev.is_some() {
         if retry_atts.iter().any(|a| a.data_base64.trim().is_empty()) {
-          return Err("远程控电脑任务暂不支持纯本地路径附件，请重新选择 50MB 以内的文件发送".to_string());
+          return Err("Remote PC control does not support local-path attachments yet; pick a file within 50MB to send".to_string());
         }
         let total_b64: usize = retry_atts.iter().map(|a| a.data_base64.len()).sum();
         if total_b64 > 1_200_000 {
-          return Err("远程控电脑单次附件请控制在 900KB 以内".to_string());
+          return Err("Keep remote PC-control attachments within 900KB".to_string());
         }
       }
       let bound_thread = locked.store.cue_direct_chats[pos].thread_url.clone();
@@ -3605,7 +3605,7 @@ impl SessionManager {
     let uuid = normalize_uuid(raw_uuid).ok_or_else(|| "无效的账号 UUID".to_string())?;
     let clean_decision = decision.trim().to_string();
     if clean_decision.is_empty() {
-      return Err("审批决策参数不能为空".to_string());
+      return Err("The approval decision cannot be empty".to_string());
     }
     let key = AccountKey {
       provider_id: provider_id.clone(),
@@ -3692,13 +3692,13 @@ impl SessionManager {
                 msg_mut.status = GroupReplyStatus::Streaming;
                 msg_mut.error = None;
                 msg_mut.stage_label = Some(if is_negative_approval_decision(&clean_decision) {
-                  "已拒绝，继续处理…".to_string()
+                  "Denied. Moving on…".to_string()
                 } else {
-                  "已授权，继续执行…".to_string()
+                  "Approved. Continuing…".to_string()
                 });
               } else {
                 msg_mut.status = GroupReplyStatus::Error;
-                msg_mut.error = Some("该桌面审批会话已失效，请重新发起请求".to_string());
+                msg_mut.error = Some("This desktop approval session has expired. Ask again.".to_string());
               }
               (ap_id, prev_ap, prev_status, prev_error, prev_stage, resolved_locally)
             };
@@ -3797,9 +3797,9 @@ impl SessionManager {
       msg_mut.status = GroupReplyStatus::Streaming;
       msg_mut.error = None;
       msg_mut.stage_label = Some(if clean_decision.to_ascii_lowercase().contains("deny") {
-        "已拒绝，等待回复…".to_string()
+        "Denied. Waiting for a reply…".to_string()
       } else {
-        "已授权，继续执行…".to_string()
+        "Approved. Continuing…".to_string()
       });
       locked.persist()?;
       let snap = Self::snapshot_from_locked(&locked);
@@ -4110,7 +4110,7 @@ impl SessionManager {
   ) -> Result<ManagerSnapshot, String> {
     let clean_decision = decision.trim().to_string();
     if clean_decision.is_empty() {
-      return Err("审批决策参数不能为空".to_string());
+      return Err("The approval decision cannot be empty".to_string());
     }
 
     let (
@@ -4187,7 +4187,7 @@ impl SessionManager {
             msg_mut.error = None;
           } else {
             msg_mut.status = GroupReplyStatus::Error;
-            msg_mut.error = Some("该桌面审批会话已失效，请重新发起请求".to_string());
+            msg_mut.error = Some("This desktop approval session has expired. Ask again.".to_string());
           }
           (prev_ap, prev_status, prev_error)
         };
@@ -4484,7 +4484,7 @@ impl SessionManager {
                   &mid,
                   &member_key,
                   msg_hop_depth,
-                  "已执行桌面操作，等待继续…",
+                  "Desktop action done. Waiting to continue…",
                 )
                 .await
               {

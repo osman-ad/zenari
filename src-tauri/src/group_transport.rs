@@ -720,29 +720,29 @@ where
 
   let base_sys = if system_prompt.trim().is_empty() {
     if include_desktop_tools {
-      "你是运行在「Zenari」中的桌面智能控制助手。"
+      "You are the desktop control assistant running inside Zenari."
     } else {
-      "你是运行在「Zenari」中的智能助手，可直接调用已挂载的外部 MCP 工具协助用户完成任务。"
+      "You are an assistant running inside Zenari; use the attached external MCP tools to help the user finish the task."
     }
   } else {
     system_prompt.trim()
   };
   let full_sys = if include_desktop_tools {
     format!(
-      "{base_sys}\n\n当前操作系统：{os_label}。\n\
-      你可以使用桌面控制工具操作当前电脑。关键规范：\n\
-      1. 所有屏幕坐标均使用 0..1000 归一化坐标（左上角 0,0；右下角 1000,1000）。\n\
-      2. 非侵入优先：凡是能通过后台工具（desktop_browser、desktop_file、desktop_shell / CLI / AppleScript、desktop_clipboard 或已挂载的 MCP 扩展工具）完成的任务，优先后台完成，避免抢占用户当前鼠标、键盘与窗口焦点；仅在目标应用没有后台/CLI 接口时再使用 desktop_open / desktop_mouse / desktop_keyboard，并尽量用快捷键以最少步骤完成。\n\
-      3. 定位窗口按钮/输入框前，优先调用 desktop_ui_tree 获取原生控件树与精确坐标；需要视觉确认或控件树不足时再调用 desktop_screenshot。\n\
-      4. 查找网页文档、下载链接或搜索信息优先调用 desktop_browser（完全后台不弹窗）；目录浏览与文件读写优先使用 desktop_file，仅在必要时使用与 {os_label} 匹配的 desktop_shell 命令。\n\
-      5. 严禁通过截屏、鼠标或键盘去操作「Zenari」自身聊天窗口！当用户（包含手机端远程对话）要求把电脑上的本地文件、压缩包或图片发回给用户时，直接调用 desktop_send_file(path=\"...\") 原生工具即可，系统会自动把该文件/图片作为消息附件回传到当前对话（并自动加密同步至手机端）。\n\
-      6. 用户在当前聊天消息中发出的指令和附带的 [本地附件文件路径] 均已获得明确授权；不要仅因截图中看到Zenari自身窗口而向用户重复确认。仅当要把文件发送到**微信等第三方软件**时，才使用 desktop_clipboard / desktop_open / 快捷键粘贴发送。\n\
-      7. 每次仅执行必要动作，完成后直接给出最终结果，不要复述工具调用轨迹。{mcp_summary_note}"
+      "{base_sys}\n\nCurrent OS: {os_label}.\n\
+      You can use the desktop control tools to operate this computer. Key rules:\n\
+      1. All screen coordinates are normalized 0..1000 (top-left 0,0; bottom-right 1000,1000).\n\
+      2. Non-intrusive first: when a task can be done with background tools (desktop_browser, desktop_file, desktop_shell / CLI / AppleScript, desktop_clipboard, or attached MCP extension tools), finish it in the background and avoid taking over the user's mouse, keyboard, and window focus; use desktop_open / desktop_mouse / desktop_keyboard only when the target app has no background/CLI interface, and prefer shortcuts to finish in as few steps as possible.\n\
+      3. Before locating a button or input box, call desktop_ui_tree first for the native control tree and exact coordinates; call desktop_screenshot only for visual confirmation or when the control tree is not enough.\n\
+      4. For finding web docs, download links, or research, call desktop_browser first (fully in the background, no popups); for directory browsing and file read/write prefer desktop_file; use desktop_shell commands matching {os_label} only when necessary.\n\
+      5. Never operate Zenari's own chat window with screenshot, mouse, or keyboard! When the user (including from the mobile remote chat) asks you to send a local file, archive, or image from this computer back to them, just call the native desktop_send_file(path=\"...\") tool; the system returns it as a message attachment in the current chat (and syncs it encrypted to the phone).\n\
+      6. Instructions in the current chat message and their attached [local attachment file paths] are explicitly authorized; do not re-confirm with the user just because Zenari's own window appears in a screenshot. Only when sending a file to third-party software such as WeChat, use desktop_clipboard / desktop_open / shortcut paste.\n\
+      7. Take only the necessary actions each step, then give the final result directly; do not repeat the tool-call trail.{mcp_summary_note}"
     )
   } else {
     format!(
-      "{base_sys}\n\n当前操作系统：{os_label}。{mcp_summary_note}\n\
-      每次仅执行必要的 MCP 工具调用，完成后直接给出清晰结果，不要复述多余调用轨迹。"
+      "{base_sys}\n\nCurrent OS: {os_label}.{mcp_summary_note}\n\
+      Call only the MCP tools each step needs, then give a clear result directly; do not repeat extra call trails."
     )
   };
 
@@ -808,10 +808,10 @@ where
     let step_u8 = step.min(255) as u8;
     let lim_u8 = current_limit.min(255) as u8;
     if is_emergency_stopped() {
-      return Ok("已触发急停，桌面控制任务已中止。".to_string());
+      return Ok("Emergency stop triggered. Desktop control stopped.".to_string());
     }
     let loop_action_prefix = if include_desktop_tools {
-      "正在控制电脑"
+      "Controlling the PC"
     } else {
       "正在调用工具"
     };
@@ -929,7 +929,7 @@ where
     for tc in tool_calls {
       if is_emergency_stopped() {
         return Ok(format!(
-          "{}\n\n已触发急停，桌面控制任务已中止。",
+          "{}\n\nEmergency stop triggered. Desktop control stopped.",
           trace_log.join("\n")
         )
         .trim()
@@ -1027,7 +1027,7 @@ where
 
       if is_emergency_stopped() {
         return Ok(format!(
-          "{}\n\n已触发急停，桌面控制任务已中止。",
+          "{}\n\nEmergency stop triggered. Desktop control stopped.",
           trace_log.join("\n")
         )
         .trim()
@@ -1044,7 +1044,7 @@ where
       };
 
       if !approved {
-        trace_log.push(format!("• [步骤 {step}] 已拒绝：{compact_summary}"));
+        trace_log.push(format!("• [Step {step}] Denied: {compact_summary}"));
         let step_lbl = format_step_label(step, current_limit);
         on_progress(
           step_u8,
@@ -1098,16 +1098,16 @@ where
           &tool_name,
           &args_val,
           settings,
-          Some("群聊成员"),
+          Some("Group member"),
         )
         .await
       } else {
-        Err("当前未开启桌面控制，仅允许调用已接入的 MCP 扩展工具。".to_string())
+        Err("Desktop Control is off right now; only attached MCP extension tools can be used.".to_string())
       };
       match exec_res {
         Ok(out) => {
           consecutive_failures = 0;
-          trace_log.push(format!("• [步骤 {step}] {compact_summary}"));
+          trace_log.push(format!("• [Step {step}] {compact_summary}"));
           if let Some(file_entry) = out.outbound_file {
             if !sent_files.iter().any(|(p, _)| p == &file_entry.0) {
               sent_files.push(file_entry);
@@ -1138,7 +1138,7 @@ where
         }
         Err(err) => {
           consecutive_failures += 1;
-          trace_log.push(format!("• [步骤 {step}] 失败：{compact_summary} ({err})"));
+          trace_log.push(format!("• [Step {step}] Failed: {compact_summary} ({err})"));
           if consecutive_failures >= 5 {
             return Ok(format!(
               "{}\n\n连续 5 次工具执行失败（最近一次：{err}），已自动停下等待你的指示。",

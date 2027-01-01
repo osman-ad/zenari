@@ -2767,7 +2767,7 @@ async fn run_universal_react_loop(
   session.send_json(json!({
     "type": "task_done",
     "taskId": task_id,
-    "text": format!("已达到最大步数上限 ({max_steps} 步)。已完成记录：\n{}", history_logs.join("\n")),
+    "text": format!("Reached the step limit ({max_steps} steps). Completed so far:\n{}", history_logs.join("\n")),
   }));
 }
 

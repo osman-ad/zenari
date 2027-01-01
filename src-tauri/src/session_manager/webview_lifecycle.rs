@@ -879,7 +879,7 @@ impl SessionManager {
             let tag = if key.provider_id.is_api() { "API" } else { "CLI" };
             format!("{tag} · {}", ext.name)
           } else if is_virtual_brain {
-            "内置大脑".to_string()
+            "Built-in Brain".to_string()
           } else {
             return Err("未找到对应的 API / CLI 成员配置".to_string());
           };

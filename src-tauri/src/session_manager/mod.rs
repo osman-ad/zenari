@@ -2293,7 +2293,7 @@ impl SessionManager {
             active: false,
             step: 0,
             max_steps: 0,
-            action: "已触发急停".to_string(),
+            action: "Emergency stop".to_string(),
             target_name: String::new(),
           },
         );

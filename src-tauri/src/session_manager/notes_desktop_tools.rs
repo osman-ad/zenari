@@ -781,7 +781,7 @@ impl SessionManager {
         .find(|a| a.provider_id == key.provider_id && a.uuid == key.uuid)
         .map(|a| a.alias.clone())
         .or_else(|| external_agent.as_ref().map(|e| e.name.clone()))
-        .unwrap_or_else(|| "助手".to_string());
+        .unwrap_or_else(|| "Assistant".to_string());
       let Some(chat) = locked.store.cue_direct_chats.iter_mut().find(|c| {
         c.provider_id.as_ref().unwrap_or(&ProviderId::cue()) == &key.provider_id
           && c.account_uuid == key.uuid
@@ -1192,7 +1192,7 @@ impl SessionManager {
       return None;
     }
     if !local_enabled && remote_hosts.is_empty() {
-      let hint = "检测到电脑控制指令，但尚未开启「电脑控制」开关（请在 内置大脑 → 电脑控制 中开启）".to_string();
+      let hint = "A desktop control command was detected, but Desktop Control is not enabled yet. Turn it on in Built-in Brain > Desktop Control.".to_string();
       let snap_opt = {
         let mut locked = self.inner.lock().await;
         let mut changed = false;
@@ -1241,12 +1241,12 @@ impl SessionManager {
 
     for act in actions {
       if is_emergency_stopped() {
-        result_blocks.push("[已触发急停，桌面控制任务已中止]".to_string());
+        result_blocks.push("[Emergency stop triggered. Desktop control stopped.]".to_string());
         aborted = true;
         break;
       }
       let Some(step) = next_chat_desktop_step(chat_key, max_steps) else {
-        result_blocks.push(format!("[已达到最大控制步数（{max_steps} 步），停止继续操作]"));
+        result_blocks.push(format!("[Reached the step limit ({max_steps} steps). Stopping here.]"));
         aborted = true;
         break;
       };
@@ -1282,7 +1282,7 @@ impl SessionManager {
           step,
           max_steps,
           action: if need_approval {
-            format!("等待确认：{summary}")
+            format!("Waiting for your approval: {summary}")
           } else {
             summary.clone()
           },
@@ -1298,29 +1298,29 @@ impl SessionManager {
           approval_id: approval_id.clone(),
           conversation_id: None,
           dispatch_id: None,
-          display_hint: Some("电脑控制授权".to_string()),
+          display_hint: Some("Desktop control approval".to_string()),
           message_revision: None,
           allow_always_scope: None,
           input_mode: None,
           input_placeholder: None,
           summary: if max_steps == 0 {
-            format!("步骤 {step}（{target_name}）：{summary}")
+            format!("Step {step} ({target_name}): {summary}")
           } else {
-            format!("步骤 {step}/{max_steps}（{target_name}）：{summary}")
+            format!("Step {step}/{max_steps} ({target_name}): {summary}")
           },
           options: vec![
             DirectApprovalOption {
-              label: "允许本次".to_string(),
+              label: "Allow once".to_string(),
               decision: "allow_once".to_string(),
               destructive: false,
             },
             DirectApprovalOption {
-              label: "本轮允许同类".to_string(),
+              label: "Allow this type this round".to_string(),
               decision: "allow_session".to_string(),
               destructive: false,
             },
             DirectApprovalOption {
-              label: "拒绝".to_string(),
+              label: "Deny".to_string(),
               decision: "deny".to_string(),
               destructive: true,
             },
@@ -1360,7 +1360,7 @@ impl SessionManager {
         };
         if !state_saved {
           crate::desktop_tools::resolve_pending_desktop_approval(&approval_id, "deny");
-          result_blocks.push("[任务已手动停止，取消桌面控制等待]".to_string());
+          result_blocks.push("[Task stopped manually; desktop control wait cancelled]".to_string());
           aborted = true;
           break;
         }
@@ -1416,13 +1416,13 @@ impl SessionManager {
       }
 
       if is_emergency_stopped() {
-        result_blocks.push("[已触发急停，桌面控制任务已中止]".to_string());
+        result_blocks.push("[Emergency stop triggered. Desktop control stopped.]".to_string());
         aborted = true;
         break;
       }
 
       if !approved {
-        result_blocks.push(format!("[工具 {}] 用户拒绝执行（{summary}）", act.tool));
+        result_blocks.push(format!("[Tool {}] user denied the action ({summary})", act.tool));
         continue;
       }
 
@@ -1441,13 +1441,13 @@ impl SessionManager {
         Self::resolve_remote_host_target(act.target.as_deref(), &remote_hosts, !local_enabled);
       if remote_dest.is_none() && !local_enabled {
         result_blocks.push(format!(
-          "[工具 {}] 未找到匹配的在线远程电脑（可用设备：{}）",
+          "[Tool {}] no matching online remote computer found (available: {})",
           act.tool,
           remote_hosts
             .iter()
             .map(|h| format!("{}({})", h.1, h.2))
             .collect::<Vec<_>>()
-            .join("、")
+            .join(", ")
         ));
         continue;
       }
@@ -1457,11 +1457,11 @@ impl SessionManager {
           if let Err(err) =
             crate::extensions::verify_remote_control_sync_access(app, &webdav_cfg.url).await
           {
-            result_blocks.push(format!("[工具 {}] {err}", act.tool));
+            result_blocks.push(format!("[Tool {}] {err}", act.tool));
             continue;
           }
           if local_dev_id.is_empty() {
-            result_blocks.push(format!("[工具 {}] 本机同步设备标识未初始化", act.tool));
+            result_blocks.push(format!("[Tool {}] this PC's sync device identity is not initialized", act.tool));
             continue;
           }
           let call_id = Uuid::new_v4().hyphenated().to_string();
@@ -1494,12 +1494,12 @@ impl SessionManager {
               let clipped: String = remote_out.text.chars().take(6000).collect();
               if remote_out.ok {
                 result_blocks.push(format!(
-                  "[远程:{target_dev_name} · {} · {summary}]\n{clipped}",
+                  "[Remote:{target_dev_name} · {} · {summary}]\n{clipped}",
                   act.tool
                 ));
               } else {
                 result_blocks.push(format!(
-                  "[远程:{target_dev_name} · {} 执行失败 · {summary}]\n{clipped}",
+                  "[Remote:{target_dev_name} · {} failed · {summary}]\n{clipped}",
                   act.tool
                 ));
               }
@@ -1539,11 +1539,11 @@ impl SessionManager {
               }
             }
             Ok(Err(_)) => {
-              result_blocks.push(format!("[远程:{target_dev_name} · {}] 远程响应通道已关闭", act.tool));
+              result_blocks.push(format!("[Remote:{target_dev_name} · {}] the remote response channel closed", act.tool));
             }
             Err(_) => {
               result_blocks.push(format!(
-                "[远程:{target_dev_name} · {}] 等待远程电脑执行超时（120 秒）",
+                "[Remote:{target_dev_name} · {}] timed out waiting for the remote PC (120 s)",
                 act.tool
               ));
             }
@@ -1553,13 +1553,13 @@ impl SessionManager {
           &act.tool,
           &act.args,
           &cu_settings,
-          Some("网页/单聊助手"),
+          Some("Web/chat assistant"),
         )
         .await
         {
           Ok(out) => {
             let clipped: String = out.text.chars().take(6000).collect();
-            result_blocks.push(format!("[工具 {} · {summary}]\n{clipped}", act.tool));
+            result_blocks.push(format!("[Tool {} · {summary}]\n{clipped}", act.tool));
             if let Some(b64) = out.screenshot_jpeg_b64 {
               let size = base64::engine::general_purpose::STANDARD
                 .decode(b64.trim())
@@ -1586,7 +1586,7 @@ impl SessionManager {
             }
           }
           Err(err) => {
-            result_blocks.push(format!("[工具 {} 执行失败 · {summary}]\n{err}", act.tool));
+            result_blocks.push(format!("[工具 {} failed · {summary}]\n{err}", act.tool));
           }
         },
       }
@@ -1622,12 +1622,12 @@ impl SessionManager {
     }
 
     let summary_text = result_blocks.join("\n\n");
-    let mut trace = format!("[本机桌面控制执行结果]\n{summary_text}");
+    let mut trace = format!("[Local desktop control result]\n{summary_text}");
     if !screenshot_atts.is_empty() {
-      trace.push_str(&format!("\n\n（已附带 {} 张最新屏幕截图，请结合截图继续）", screenshot_atts.len()));
+      trace.push_str(&format!("\n\n(Attached {} recent screenshots; use them to continue.)", screenshot_atts.len()));
     }
     if !aborted {
-      trace.push_str("\n\n请根据以上执行结果继续下一步操作（输出 ```diehao-desktop 代码块），或若任务已完成则直接向用户汇报结果（不要再输出代码块）。");
+      trace.push_str("\n\nContinue with the next step based on the result above (output a ```diehao-desktop block), or if the task is done, report the result to the user directly (no more code blocks).");
     }
     Some((trace, screenshot_atts, aborted))
   }
@@ -1662,12 +1662,12 @@ impl SessionManager {
         .unwrap_or_else(|| {
           if crate::storage::is_local_brain_channel_key(&key) {
             if cfg!(mobile) {
-              "本机内置大脑".to_string()
+              "Built-in Brain (this PC)".to_string()
             } else {
-              "内置大脑".to_string()
+              "Built-in Brain".to_string()
             }
           } else {
-            "助手".to_string()
+            "Assistant".to_string()
           }
         })
     };
@@ -1728,7 +1728,7 @@ impl SessionManager {
         status: GroupReplyStatus::Sending,
         targets: Vec::new(),
         error: None,
-        stage_label: Some("已执行桌面操作，等待继续…".to_string()),
+        stage_label: Some("Desktop action done. Waiting to continue…".to_string()),
         hop_depth: 0,
         auto_routed_channel: None,
         media: Vec::new(),
@@ -1832,7 +1832,7 @@ impl SessionManager {
     let local_os = if local_enabled { Some(os_label) } else { None };
     let mut host_items: Vec<serde_json::Value> = Vec::new();
     if let Some(os) = local_os {
-      host_items.push(serde_json::json!({ "id": "__local__", "name": "本机", "platform": os }));
+      host_items.push(serde_json::json!({ "id": "__local__", "name": "This PC", "platform": os }));
     }
     for (id, name, plat) in &remote_hosts {
       host_items.push(serde_json::json!({ "id": id, "name": name, "platform": plat }));
@@ -1870,9 +1870,9 @@ impl SessionManager {
     let actions = parse_desktop_action_json(&raw_json);
     let mut needs_approval = false;
     let (res_ok, host_label, summary_text) = if actions.is_empty() {
-      (false, "本机".to_string(), "未解析到有效的 diehao-desktop 指令".to_string())
+      (false, "This PC".to_string(), "No valid diehao-desktop command was parsed".to_string())
     } else if is_emergency_stopped() {
-      (false, "本机".to_string(), "已触发急停，桌面控制任务已中止".to_string())
+      (false, "This PC".to_string(), "Emergency stop triggered. Desktop control stopped.".to_string())
     } else {
       let (cu_settings, remote_hosts, webdav_cfg, local_dev_id, caller_name, agent_master) = {
         let locked = self.inner.lock().await;
@@ -1897,7 +1897,7 @@ impl SessionManager {
       } else if !cu_settings.enabled && remote_hosts.is_empty() {
         (
           false,
-          "本机".to_string(),
+          "This PC".to_string(),
           "尚未开启「电脑控制」开关（请在 内置大脑 → 电脑控制 中开启）".to_string(),
         )
       } else {
@@ -1925,13 +1925,13 @@ impl SessionManager {
           needs_approval = true;
           (
             false,
-            "本机".to_string(),
+            "This PC".to_string(),
             format!("需用户点击「允许执行」确认：{}", need_confirm_labels.join("；")),
           )
         } else {
           let mut parts = Vec::new();
           let mut all_ok = true;
-          let mut last_host = "本机".to_string();
+          let mut last_host = "This PC".to_string();
           let max_steps = cu_settings.max_steps.min(100);
           for (idx, act) in actions.iter().enumerate() {
             let summary = summarize_tool_call(&act.tool, &act.args);
@@ -1958,12 +1958,12 @@ impl SessionManager {
                   crate::extensions::verify_remote_control_sync_access(app, &webdav_cfg.url).await
                 {
                   all_ok = false;
-                  parts.push(format!("[工具 {}] {err}", act.tool));
+                  parts.push(format!("[Tool {}] {err}", act.tool));
                   continue;
                 }
                 if local_dev_id.is_empty() {
                   all_ok = false;
-                  parts.push(format!("[工具 {}] 本机同步设备标识未初始化", act.tool));
+                  parts.push(format!("[Tool {}] this PC's sync device identity is not initialized", act.tool));
                   continue;
                 }
                 let call_id = Uuid::new_v4().hyphenated().to_string();
@@ -1995,19 +1995,19 @@ impl SessionManager {
                   Ok(Ok(remote_out)) => {
                     let clipped: String = remote_out.text.chars().take(6000).collect();
                     if remote_out.ok {
-                      parts.push(format!("[远程:{target_dev_name} · {} · {summary}]\n{clipped}", act.tool));
+                      parts.push(format!("[Remote:{target_dev_name} · {} · {summary}]\n{clipped}", act.tool));
                     } else {
                       all_ok = false;
-                      parts.push(format!("[远程:{target_dev_name} · {} 失败 · {summary}]\n{clipped}", act.tool));
+                      parts.push(format!("[Remote:{target_dev_name} · {} failed · {summary}]\n{clipped}", act.tool));
                     }
                   }
                   Ok(Err(_)) => {
                     all_ok = false;
-                    parts.push(format!("[远程:{target_dev_name} · {}] 远程响应通道已关闭", act.tool));
+                    parts.push(format!("[Remote:{target_dev_name} · {}] the remote response channel closed", act.tool));
                   }
                   Err(_) => {
                     all_ok = false;
-                    parts.push(format!("[远程:{target_dev_name} · {}] 执行超时（120 秒）", act.tool));
+                    parts.push(format!("[Remote:{target_dev_name} · {}] 执行超时（120 秒）", act.tool));
                   }
                 }
               }
@@ -2017,7 +2017,7 @@ impl SessionManager {
                   parts.push(format!("[工具 {}] 本机未开启「允许 AI 控制当前电脑」", act.tool));
                   continue;
                 }
-                last_host = "本机".to_string();
+                last_host = "This PC".to_string();
                 match crate::desktop_tools::execute_desktop_tool_with_caller(
                   &act.tool,
                   &act.args,
@@ -2028,11 +2028,11 @@ impl SessionManager {
                 {
                   Ok(out) => {
                     let clipped: String = out.text.chars().take(6000).collect();
-                    parts.push(format!("[工具 {} · {summary}]\n{clipped}", act.tool));
+                    parts.push(format!("[Tool {} · {summary}]\n{clipped}", act.tool));
                   }
                   Err(err) => {
                     all_ok = false;
-                    parts.push(format!("[工具 {} 执行失败 · {summary}]\n{err}", act.tool));
+                    parts.push(format!("[工具 {} failed · {summary}]\n{err}", act.tool));
                   }
                 }
               }
@@ -2050,7 +2050,7 @@ impl SessionManager {
           );
           let body = parts.join("\n\n");
           let summary = format!(
-            "[本机桌面控制执行结果]\n{body}\n\n请根据以上执行结果继续下一步操作（输出 ```diehao-desktop 代码块），或若任务已完成则直接向用户汇报结果（不要再输出代码块）。"
+            "[Local desktop control result]\n{body}\n\nContinue with the next step based on the result above (output a ```diehao-desktop block), or if the task is done, report the result to the user directly (no more code blocks)."
           );
           (all_ok, last_host, summary)
         }
@@ -2083,7 +2083,7 @@ impl SessionManager {
   ) -> Option<(String, Vec<crate::protocol_client::DirectUploadAttachment>, bool)> {
     let target_name = {
       let locked = self.inner.lock().await;
-      Self::resolve_member_alias_locked(&locked, member_key).unwrap_or_else(|| "助手".to_string())
+      Self::resolve_member_alias_locked(&locked, member_key).unwrap_or_else(|| "Assistant".to_string())
     };
     let chat_key = format!("group:{group_id}");
     self
@@ -3738,7 +3738,7 @@ impl SessionManager {
     if engine == "brain" {
       if brain_candidates.is_empty() {
         return Err(
-          "尚未配置本机内置大脑 / Agent 账号，请先在「本机大脑」中勾选已登录 Agent 或配置 API 后再试"
+          "No Built-in Brain or Agent account is configured yet. In Built-in Brain, tick a signed-in agent or configure an API first, then try again."
             .to_string(),
         );
       }
