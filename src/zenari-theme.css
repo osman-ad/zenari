@@ -484,3 +484,26 @@ body {
 .ph-signup-link:hover {
   text-decoration: underline;
 }
+
+/* Account tab form fields: stacked label-over-input rows (not the checkbox .setting-row) */
+.zen-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 2px 0 4px;
+  border: none;
+  background: none;
+  cursor: text;
+}
+
+.zen-field .setting-label {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-family: var(--zen-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

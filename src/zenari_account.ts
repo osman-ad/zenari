@@ -305,15 +305,15 @@ function accountBodyHtml(): string {
         </div>
         <form id="zenari-account-form" autocomplete="on">
           ${signupMode ? `
-          <label class="setting-row" for="zenari-account-name">
+          <label class="zen-field" for="zenari-account-name">
             <span class="setting-label">Display name</span>
             <input id="zenari-account-name" class="modal-input" type="text" placeholder="Osman" autocomplete="name" />
           </label>` : ""}
-          <label class="setting-row" for="zenari-account-email">
+          <label class="zen-field" for="zenari-account-email">
             <span class="setting-label">Email</span>
             <input id="zenari-account-email" class="modal-input" type="email" placeholder="you@example.com" autocomplete="email" required />
           </label>
-          <label class="setting-row" for="zenari-account-password">
+          <label class="zen-field" for="zenari-account-password">
             <span class="setting-label">Password</span>
             <input id="zenari-account-password" class="modal-input" type="password" placeholder="${signupMode ? "At least 6 characters" : "Your password"}" autocomplete="${signupMode ? "new-password" : "current-password"}" required />
           </label>
@@ -347,15 +347,15 @@ function accountBodyHtml(): string {
       </div>
       ${verifiedNote}
       <form id="zenari-profile-form">
-        <label class="setting-row" for="zenari-profile-first">
+        <label class="zen-field" for="zenari-profile-first">
           <span class="setting-label">Name</span>
           <input id="zenari-profile-first" class="modal-input" type="text" value="${esc(prof.first ?? "")}" placeholder="Your name" />
         </label>
-        <label class="setting-row" for="zenari-profile-username">
+        <label class="zen-field" for="zenari-profile-username">
           <span class="setting-label">Username</span>
           <input id="zenari-profile-username" class="modal-input" type="text" value="${esc(prof.username ?? "")}" placeholder="e.g. osman" />
         </label>
-        <label class="setting-row" for="zenari-profile-phone">
+        <label class="zen-field" for="zenari-profile-phone">
           <span class="setting-label">Phone</span>
           <input id="zenari-profile-phone" class="modal-input" type="text" value="${esc(prof.phone ?? "")}" placeholder="e.g. +880 1630 825110" />
         </label>

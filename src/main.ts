@@ -9348,19 +9348,19 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           const editing = vaultEditingId ? (vaultEntries ?? []).find((entry) => entry.id === vaultEditingId) : undefined;
           return `
           <div class="vault-editor">
-            <div class="setting-row">
+            <div class="zen-field">
               <span class="setting-label">${tHtml("Name")}</span>
               <input id="vault-label-input" class="modal-input" type="text" value="${escapeHtml(editing?.label ?? "")}" placeholder="${escapeHtml(t("e.g. Work login"))}" ${saving ? "disabled" : ""} />
             </div>
-            <div class="setting-row">
+            <div class="zen-field">
               <span class="setting-label">${tHtml("Username")}</span>
               <input id="vault-username-input" class="modal-input" type="text" value="${escapeHtml(editing?.username ?? "")}" ${saving ? "disabled" : ""} />
             </div>
-            <div class="setting-row">
+            <div class="zen-field">
               <span class="setting-label">${tHtml("Password")}</span>
               <input id="vault-password-input" class="modal-input" type="password" value="${escapeHtml(editing?.password ?? "")}" autocomplete="off" ${saving ? "disabled" : ""} />
             </div>
-            <div class="setting-row">
+            <div class="zen-field">
               <span class="setting-label">${tHtml("Note")}</span>
               <input id="vault-note-input" class="modal-input" type="text" value="${escapeHtml(editing?.note ?? "")}" ${saving ? "disabled" : ""} />
             </div>
