@@ -332,6 +332,7 @@ type AccountDraft = {
   proxyTesting?: boolean;
   proxyRotating?: boolean;
   proxyTestResult?: ProxyTestResult | null;
+  freeVpnBusy?: boolean;
   confirmClear?: boolean;
   lightweightChat?: boolean;
   advancedExpanded?: boolean;
@@ -2651,6 +2652,97 @@ function clearHoverPrewarmTimer(): void {
     window.clearTimeout(hoverPrewarmTimer);
     hoverPrewarmTimer = null;
   }
+}
+
+type FreeVpnSource = { id: string; label: string; note: string; url: string; mirror: string };
+
+const FREE_VPN_SOURCES: FreeVpnSource[] = [
+  { id: "fv-barry-vless", label: "Barry-Far · VLESS", note: "Free community nodes, refreshed daily", url: "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vless.txt", mirror: "https://cdn.jsdelivr.net/gh/barry-far/V2ray-Config@main/Splitted-By-Protocol/vless.txt" },
+  { id: "fv-barry-vmess", label: "Barry-Far · VMess", note: "Free community nodes, refreshed daily", url: "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vmess.txt", mirror: "https://cdn.jsdelivr.net/gh/barry-far/V2ray-Config@main/Splitted-By-Protocol/vmess.txt" },
+  { id: "fv-barry-trojan", label: "Barry-Far · Trojan", note: "Free community nodes, refreshed daily", url: "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/trojan.txt", mirror: "https://cdn.jsdelivr.net/gh/barry-far/V2ray-Config@main/Splitted-By-Protocol/trojan.txt" },
+  { id: "fv-barry-ss", label: "Barry-Far · Shadowsocks", note: "Free community nodes, refreshed daily", url: "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ss.txt", mirror: "https://cdn.jsdelivr.net/gh/barry-far/V2ray-Config@main/Splitted-By-Protocol/ss.txt" },
+  { id: "fv-aggregator", label: "V2Ray Aggregator · Mixed", note: "Mixed free nodes from many communities", url: "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt", mirror: "https://cdn.jsdelivr.net/gh/mahdibland/V2RayAggregator@master/sub/sub_merge.txt" },
+  { id: "fv-configs", label: "V2Ray Configs · Mixed", note: "Daily-built mixed free nodes", url: "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt", mirror: "https://cdn.jsdelivr.net/gh/MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/all_sub.txt" },
+];
+
+async function fetchFreeVpnNodeList(
+  source: FreeVpnSource
+): Promise<{ nodes: SubscriptionNode[]; url: string }> {
+  let lastErr: unknown = null;
+  for (const url of [source.url, source.mirror]) {
+    try {
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      const fetched = await Promise.race([
+        invoke<SubscriptionNode[]>("fetch_subscription_nodes", { source: url }),
+        new Promise<never>((_, reject) => {
+          timerId = setTimeout(
+            () => reject(new Error(t("拉取订阅超时（30秒），请检查网络或订阅链接"))),
+            30000
+          );
+        }),
+      ]).finally(() => {
+        if (timerId !== undefined) clearTimeout(timerId);
+      });
+      const mapped = fetched.map((n, idx) => ({ ...n, enabled: idx < 40 }));
+      return { nodes: mapped, url };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr instanceof Error
+    ? lastErr
+    : new Error(String(lastErr ?? "Could not fetch free VPN nodes"));
+}
+
+// Fetches subscription nodes into a proxy-pool modal draft, with an automatic
+// mirror retry (used by both the manual URL fetch and the built-in free sources).
+async function runPoolSubscriptionFetch(cur: any, source: string, mirror?: string): Promise<void> {
+  cur.subFetching = true;
+  cur.subError = undefined;
+  cur.error = undefined;
+  render();
+  let lastErr: unknown = null;
+  const candidates = mirror ? [source, mirror] : [source];
+  for (const url of candidates) {
+    try {
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      const fetched = await Promise.race([
+        invoke<SubscriptionNode[]>("fetch_subscription_nodes", { source: url }),
+        new Promise<never>((_, reject) => {
+          timerId = setTimeout(
+            () => reject(new Error(t("拉取订阅超时（30秒），请检查网络或订阅链接"))),
+            30000
+          );
+        }),
+      ]).finally(() => {
+        if (timerId !== undefined) clearTimeout(timerId);
+      });
+      const terms = String(cur.subFilterDraft ?? "")
+        .split(/[|,，\s]+/)
+        .map((s: string) => s.trim().toLowerCase())
+        .filter(Boolean);
+      const mapped = fetched.map((n, idx) => ({
+        ...n,
+        enabled:
+          terms.length > 0
+            ? terms.some((term: string) => n.name.toLowerCase().includes(term))
+            : idx < 40,
+      }));
+      if (modal === cur) {
+        cur.subNodes = mapped;
+        cur.subTestMap = undefined;
+        if (url !== source) cur.subUrlDraft = url;
+      }
+      cur.subFetching = false;
+      if (modal === cur) render();
+      return;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (modal === cur) cur.subError = String(lastErr);
+  cur.subFetching = false;
+  if (modal === cur) render();
 }
 
 let modal: ModalMode = { kind: "none" };
@@ -9784,13 +9876,19 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
 <div class="ph-proxy-guide">
                 <div class="ph-proxy-guide-title">🌍 Country / IP Block or Session Expired?</div>
                 <div class="ph-proxy-guide-text">
-                  For Claude, Grok, or Muse blocks: turn on a device VPN (ProtonVPN / 1.1.1.1 WARP) <strong>OR</strong> assign a dedicated proxy to this account only.
+                  For Claude, Grok, or Muse blocks: tap "Use a free VPN" below, turn on a device VPN (ProtonVPN / 1.1.1.1 WARP), or assign a dedicated proxy to this account only.
                 </div>
                 <div class="ph-proxy-guide-codes">
                   <code>http://user:pass@ip:port</code>
                   <code>socks5://ip:port</code>
                 </div>
               </div>
+          ${!selectedPool ? `
+          <div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px;flex-wrap:wrap;">
+            <button id="modal-free-vpn-btn" class="btn mini-test-btn" type="button" ${saving ? "disabled" : ""}>${accountModal.freeVpnBusy ? "Fetching free VPN nodes..." : "Use a free VPN (built-in)"}</button>
+            <span class="modal-hint" style="margin:0;">One tap: Zenari fetches working free nodes and gives this account its own VPN lane.</span>
+          </div>
+          ` : ""}
           <label         ${pools.length > 0 ? `
 <label class="modal-desc" for="modal-proxy-pool-select">${tHtml("How this account connects")}</label>
           <select id="modal-proxy-pool-select" class="modal-input modal-select" ${saving || proxyTesting ? "disabled" : ""}>
@@ -11279,6 +11377,10 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                 ${
                   activeTab === "sub"
                     ? `
+                      <div class="free-vpn-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+                        <span class="ph-proxy-guide-title" style="margin:0;">Free VPN sources</span>
+                        ${FREE_VPN_SOURCES.map((src) => `<button class="btn mini-test-btn" data-free-vpn="${src.id}" type="button" ${busyPool ? "disabled" : ""} title="${escapeHtml(src.note)}">${tHtml(src.label)}</button>`).join("")}
+                      </div>
                       <div class="sync-inline-row">
                         <input id="pool-sub-url-input" class="modal-input" maxlength="2048" placeholder="${tHtml("粘贴机场订阅链接（Clash / Base64）或 vless:// / ss:// 节点链接")}" value="${escapeHtml(ppModal.subUrlDraft)}" autocomplete="off" spellcheck="false" ${busyPool ? "disabled" : ""} />
                         <button id="pool-sub-fetch-btn" class="btn mini-test-btn" type="button" ${busyPool ? "disabled" : ""}>${subFetching ? t("解析中...") : t("拉取解析")}</button>
@@ -22584,46 +22686,16 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         render();
         return;
       }
-      cur.subFetching = true;
-      cur.subError = undefined;
-      cur.error = undefined;
-      render();
-      try {
-        let timerId: ReturnType<typeof setTimeout> | undefined;
-        const fetched = await Promise.race([
-          invoke<SubscriptionNode[]>("fetch_subscription_nodes", { source }),
-          new Promise<never>((_, reject) => {
-            timerId = setTimeout(
-              () => reject(new Error(t("拉取订阅超时（30秒），请检查网络或订阅链接"))),
-              30000
-            );
-          }),
-        ]).finally(() => {
-          if (timerId !== undefined) clearTimeout(timerId);
-        });
-        const terms = cur.subFilterDraft
-          .split(/[|,，\s]+/)
-          .map((s) => s.trim().toLowerCase())
-          .filter(Boolean);
-        const mapped = fetched.map((n, idx) => ({
-          ...n,
-          enabled:
-            terms.length > 0
-              ? terms.some((t) => n.name.toLowerCase().includes(t))
-              : idx < 40,
-        }));
-        if (modal === cur) {
-          cur.subNodes = mapped;
-          cur.subTestMap = undefined;
-        }
-      } catch (err) {
-        if (modal === cur) cur.subError = String(err);
-      } finally {
-        if (modal === cur) {
-          cur.subFetching = false;
-          render();
-        }
-      }
+      await runPoolSubscriptionFetch(cur, source);
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-free-vpn]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cur = modal;
+        if (cur.kind !== "proxy-pool" || cur.subFetching || cur.saving || cur.testing) return;
+        const src = FREE_VPN_SOURCES.find((s) => s.id === btn.dataset.freeVpn);
+        if (!src) return;
+        await runPoolSubscriptionFetch(cur, src.url, src.mirror);
+      });
     });
     document.querySelector("#pool-sub-select-matched-btn")?.addEventListener("click", () => {
       if (modal.kind !== "proxy-pool") return;
@@ -24518,6 +24590,52 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       }
     } finally {
       currentModal.proxyRotating = false;
+      if (modal === currentModal) {
+        render();
+      }
+    }
+  });
+
+  document.querySelector("#modal-free-vpn-btn")?.addEventListener("click", async () => {
+    const currentModal = modal;
+    if (currentModal.kind !== "add" && currentModal.kind !== "rename") return;
+    if (currentModal.saving || currentModal.freeVpnBusy) return;
+    currentModal.freeVpnBusy = true;
+    currentModal.error = undefined;
+    render();
+    try {
+      const src = FREE_VPN_SOURCES[0];
+      const { nodes, url } = await fetchFreeVpnNodeList(src);
+      const pools = (snapshot?.proxyPools ?? []) as ProxyPool[];
+      const existing = pools.find((p) => p.name.trim().toLowerCase() === "free vpn");
+      const accountKeys = existing
+        ? (snapshot?.accounts ?? [])
+            .filter((a) => a.proxyPoolId === existing.id)
+            .map((a) => ({ providerId: a.providerId, uuid: a.uuid }))
+        : [];
+      await callCommand("save_proxy_pool", {
+        id: existing ? existing.id : null,
+        name: "Free VPN",
+        rawProxies: [],
+        timezone: null,
+        accountKeys,
+        subscriptionUrl: url,
+        nodeFilter: null,
+        subscriptionNodes: nodes,
+        bypassTun: true,
+        dynamicRotating: false,
+        enableIpv6: false,
+      });
+      const poolsAfter = (snapshot?.proxyPools ?? []) as ProxyPool[];
+      const created = poolsAfter.find((p) => p.name.trim().toLowerCase() === "free vpn");
+      if (created) {
+        currentModal.proxyPoolIdDraft = created.id;
+        currentModal.proxyPoolNodeIdDraft = "";
+      }
+    } catch (err) {
+      currentModal.error = String(err);
+    } finally {
+      currentModal.freeVpnBusy = false;
       if (modal === currentModal) {
         render();
       }
